@@ -787,7 +787,7 @@
  <div class="fg"><label>Email Address</label><input type="email" id="su-email" placeholder="jane@email.com"/></div>
  <div class="fg"><label>Child's Full Name</label><input type="text" id="su-child" placeholder="Alex"/></div>
  <div class="fg"><label>Child's Grade</label><select id="su-grade"><option value="">Select grade...</option><option>K</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
- <div class="fg"><label>Course Interested In</label><select id="su-course"><option value="">Select a course...</option><option>Beginner AMC 8 Prep</option><option>Math Fundamentals</option><option>Geometry</option><option>Pre-Algebra</option><option>Spanish Fundamentals</option><option>Entrepreneurship 101</option></select></div>
+ <div class="fg"><label>Course Interested In</label><select id="su-course"><option value="">Select a course...</option></select></div>
  <p style="font-size:0.82rem;color:var(--lighter);margin-bottom:16px;">All courses are held in the Eastern Time Zone.</p>
  <div class="fg"><label>Anything else? (optional)</label><textarea id="su-notes" rows="3" placeholder="Questions or accommodations..." style="resize:vertical;"></textarea></div>
  <button class="btn-blue" onclick="submitSignup()" style="width:100%;margin-top:4px;">Sign My Child Up!</button>
@@ -799,111 +799,8 @@
  <p style="font-size:0.9rem;color:var(--soft);">A confirmation email has been sent. Check your inbox for class details and schedule.</p>
  <button class="btn-blue" onclick="document.getElementById('signup-success').style.display='none';document.getElementById('signup-form-card').style.display='block';" style="margin-top:16px;">Sign Up Another Child</button>
 </div>
- <div class="course-list">
+ <div class="course-list" id="courseList"></div>
 
- <!-- Beginner AMC 8 Prep -->
- <div class="course-card" style="flex-direction:column;gap:12px;">
- <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
- <div>
- <span class="subj-pill sp-math">Math</span>
- <h3 class="c-name">Beginner AMC 8 Prep</h3>
- <p class="c-tag">Teacher: Saina Joshi · Grades 4–8</p>
- </div>
- </div>
- <p class="c-desc">A beginner-friendly course designed to introduce students to the types of problems found on the AMC 8 competition. Covers foundational problem-solving strategies in algebra, geometry, number sense, and logical reasoning. No prior competition experience needed.</p>
- <div class="c-meta" style="flex-wrap:wrap;">
- <span class="c-meta-item">Sundays, 2:00–3:00 PM ET</span>
- <span class="c-meta-item">⏱ 8 classes</span>
- <span class="c-meta-item">Oct 4, 11, 18, 25 · Nov 1, 8, 15, 22</span>
- </div>
- </div>
-
- <!-- Math Fundamentals -->
- <div class="course-card" style="flex-direction:column;gap:12px;">
- <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
- <div>
- <span class="subj-pill sp-math">Math</span>
- <h3 class="c-name">Math Fundamentals</h3>
- <p class="c-tag">Teacher: Max Geng · Grades K–5</p>
- </div>
- </div>
- <p class="c-desc">A fun, hands-on course that builds confidence with core elementary math concepts. Students will work through arithmetic, place value, simple fractions, and word problems in a relaxed, supportive environment. Great for building a strong math foundation.</p>
- <div class="c-meta" style="flex-wrap:wrap;">
- <span class="c-meta-item">Saturdays, 11:00 AM–12:00 PM ET</span>
- <span class="c-meta-item">⏱ 8 classes</span>
- <span class="c-meta-item">Oct 3, 10, 17, 24, 31 · Nov 7, 14, 21</span>
- </div>
- </div>
-
- <!-- Geometry -->
- <div class="course-card" style="flex-direction:column;gap:12px;">
- <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
- <div>
- <span class="subj-pill sp-math">Math</span>
- <h3 class="c-name">Geometry</h3>
- <p class="c-tag">Teacher: Ayan Nayak · Grades 7–9</p>
- </div>
- </div>
- <p class="c-desc">Explore shapes, angles, proofs, and spatial reasoning. Students will learn how to think logically about geometric relationships and solve problems involving triangles, quadrilaterals, circles, and coordinate geometry.</p>
- <div class="c-meta" style="flex-wrap:wrap;">
- <span class="c-meta-item">Sundays, 1:00–1:45 PM ET</span>
- <span class="c-meta-item">⏱ 6 classes</span>
- <span class="c-meta-item">Oct 4, 11, 18, 25 · Nov 1, 8</span>
- </div>
- </div>
-
- <!-- Pre-Algebra -->
- <div class="course-card" style="flex-direction:column;gap:12px;">
- <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
- <div>
- <span class="subj-pill sp-math">Math</span>
- <h3 class="c-name">Pre-Algebra</h3>
- <p class="c-tag">Teacher: Arya Nayak · Grades 5–8</p>
- </div>
- </div>
- <p class="c-desc">Bridge the gap between arithmetic and algebra. Students will work with variables, expressions, equations, inequalities, and introductory graphing. Designed for students who want to build a solid foundation before moving into formal algebra.</p>
- <div class="c-meta" style="flex-wrap:wrap;">
- <span class="c-meta-item">Fridays, 5:15–6:00 PM ET</span>
- <span class="c-meta-item">⏱ 6 classes</span>
- <span class="c-meta-item">Oct 2, 9, 16, 23, 30 · Nov 6</span>
- </div>
- </div>
-
- <!-- Spanish Fundamentals -->
- <div class="course-card" style="flex-direction:column;gap:12px;">
- <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
- <div>
- <span class="subj-pill sp-lang">Spanish</span>
- <h3 class="c-name">Spanish Fundamentals</h3>
- <p class="c-tag">Teacher: Josephine Abakah · Grades 6–7</p>
- </div>
- </div>
- <p class="c-desc">A beginner-friendly introduction to Spanish. Students will learn basic vocabulary, greetings, everyday phrases, and simple conversation skills. Perfect for students with no prior Spanish experience who want to get started.</p>
- <div class="c-meta" style="flex-wrap:wrap;">
- <span class="c-meta-item">Sundays, 12:00–1:00 PM ET</span>
- <span class="c-meta-item">⏱ 8 classes</span>
- <span class="c-meta-item">Oct 4, 11, 18, 25 · Nov 1, 8, 15, 22</span>
- </div>
- </div>
-
- <!-- Entrepreneurship 101 -->
- <div class="course-card" style="flex-direction:column;gap:12px;">
- <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
- <div>
- <span class="subj-pill sp-biz">Business</span>
- <h3 class="c-name">Entrepreneurship 101</h3>
- <p class="c-tag">Teacher: Anjaneya Aggarwal · Grades 6–12</p>
- </div>
- </div>
- <p class="c-desc">Learn how real businesses are built from the ground up. Students will explore ideation, market research, pitching, and the basics of entrepreneurship. Includes hands-on activities and a final project where students create and present their own business idea.</p>
- <div class="c-meta" style="flex-wrap:wrap;">
- <span class="c-meta-item">Mondays, 3:00–4:00 PM ET</span>
- <span class="c-meta-item">⏱ 8 classes</span>
- <span class="c-meta-item">Oct 5, 12, 19, 26 · Nov 2, 9, 16, 23</span>
- </div>
- </div>
-
- </div>
  </div>
  </section>
 </div>
@@ -1221,46 +1118,181 @@
  });
  const db = firebase.firestore();
  const auth = firebase.auth();
- // Teacher directory — public info only. Passwords are NOT stored here; they
- // are verified server-side by the KTK Zoom server (zoom-server/ on Render).
- const teacherCodes = {
-  'SJ2026': { name: 'Saina Joshi', email: 'saina@ktkacton.com', courses: ['Beginner AMC 8 Prep'] },
-  'MG2026': { name: 'Max Geng', email: 'max@ktkacton.com', courses: ['Math Fundamentals'] },
-  'AN2026': { name: 'Ayan Nayak', email: 'ayan@ktkacton.com', courses: ['Geometry'] },
-  'ARYA26': { name: 'Arya Nayak', email: 'arya@ktkacton.com', courses: ['Pre-Algebra'] },
-  'JA2026': { name: 'Josephine Abakah', email: 'josie@ktkacton.com', courses: ['Spanish Fundamentals'] },
-  'AA2026': { name: 'Anjaneya Aggarwal', email: 'anjaneya@ktkacton.com', courses: ['Entrepreneurship 101'] }
-};
- const teacherZoomLinks = {
-  'Beginner AMC 8 Prep': 'https://us06web.zoom.us/meeting/register/P43h2XhhSW6dQ0cdTMZSuQ',
-  'Math Fundamentals': 'https://us06web.zoom.us/meeting/register/j7X_OKc2TmWuz28diyCEMg',
-  'Geometry': 'https://us06web.zoom.us/meeting/register/QBLHRFtOTxeS03hoNqXrgw',
-  'Pre-Algebra': 'https://us06web.zoom.us/meeting/register/2LpkCrqEQ2yAk5bmu4c-iw',
-  'Spanish Fundamentals': 'https://us06web.zoom.us/meeting/register/csjHrOrATVSykLDJbHDR3Q',
-  'Entrepreneurship 101': 'https://us06web.zoom.us/meeting/register/-MucSmXTSCWXvmiZDf_kwg'
- };
- const teacherCourseDetails = {
-  'Beginner AMC 8 Prep': { grades: '4–8', schedule: 'Sundays, 2:00–3:00 PM ET', dates: 'Oct 4, 11, 18, 25 · Nov 1, 8, 15, 22' },
-  'Math Fundamentals': { grades: 'K–5', schedule: 'Saturdays, 11:00 AM–12:00 PM ET', dates: 'Oct 3, 10, 17, 24, 31 · Nov 7, 14, 21' },
-  'Geometry': { grades: '7–9', schedule: 'Sundays, 1:00–1:45 PM ET', dates: 'Oct 4, 11, 18, 25 · Nov 1, 8' },
-  'Pre-Algebra': { grades: '5–8', schedule: 'Fridays, 5:15–6:00 PM ET', dates: 'Oct 2, 9, 16, 23, 30 · Nov 6' },
-  'Spanish Fundamentals': { grades: '6–7', schedule: 'Sundays, 12:00–1:00 PM ET', dates: 'Oct 4, 11, 18, 25 · Nov 1, 8, 15, 22' },
-  'Entrepreneurship 101': { grades: '6–12', schedule: 'Mondays, 3:00–4:00 PM ET', dates: 'Oct 5, 12, 19, 26 · Nov 2, 9, 16, 23' }
- };
+ // ============================================================================
+ // COURSE DATA — THE SINGLE SOURCE OF TRUTH
+ //
+ // Everything about a course (teacher, Zoom link, schedule, dates, copy) is
+ // defined once, in COURSES below. The Courses page cards, the signup course
+ // dropdown, the student Join-Class lookup, the teacher dashboard and the
+ // teacher logins are all derived from this list, so next season you only edit
+ // COURSES: update each course's teacher, grades, schedule, number of classes,
+ // dates, description, Zoom link and class code. Then set the matching
+ // passwords in the KTK_LOGINS env var on Render (passwords are never stored
+ // in this file).
+ // ============================================================================
+ const COURSES = [
+  {
+   name: 'Beginner AMC 8 Prep',
+   code: 'SJ2026',
+   subject: { label: 'Math', cls: 'sp-math' },
+   teacher: { name: 'Saina Joshi', email: 'saina@ktkacton.com' },
+   grades: '4–8',
+   schedule: 'Sundays, 2:00–3:00 PM ET',
+   classes: 8,
+   dates: 'Oct 4, 11, 18, 25 · Nov 1, 8, 15, 22',
+   description: 'A beginner-friendly course designed to introduce students to the types of problems found on the AMC 8 competition. Covers foundational problem-solving strategies in algebra, geometry, number sense, and logical reasoning. No prior competition experience needed.',
+   zoom: 'https://us06web.zoom.us/meeting/register/P43h2XhhSW6dQ0cdTMZSuQ'
+  },
+  {
+   name: 'Math Fundamentals',
+   code: 'MG2026',
+   subject: { label: 'Math', cls: 'sp-math' },
+   teacher: { name: 'Max Geng', email: 'max@ktkacton.com' },
+   grades: 'K–5',
+   schedule: 'Saturdays, 11:00 AM–12:00 PM ET',
+   classes: 8,
+   dates: 'Oct 3, 10, 17, 24, 31 · Nov 7, 14, 21',
+   description: 'A fun, hands-on course that builds confidence with core elementary math concepts. Students will work through arithmetic, place value, simple fractions, and word problems in a relaxed, supportive environment. Great for building a strong math foundation.',
+   zoom: 'https://us06web.zoom.us/meeting/register/j7X_OKc2TmWuz28diyCEMg'
+  },
+  {
+   name: 'Geometry',
+   code: 'AN2026',
+   subject: { label: 'Math', cls: 'sp-math' },
+   teacher: { name: 'Ayan Nayak', email: 'ayan@ktkacton.com' },
+   grades: '7–9',
+   schedule: 'Sundays, 1:00–1:45 PM ET',
+   classes: 6,
+   dates: 'Oct 4, 11, 18, 25 · Nov 1, 8',
+   description: 'Explore shapes, angles, proofs, and spatial reasoning. Students will learn how to think logically about geometric relationships and solve problems involving triangles, quadrilaterals, circles, and coordinate geometry.',
+   zoom: 'https://us06web.zoom.us/meeting/register/QBLHRFtOTxeS03hoNqXrgw'
+  },
+  {
+   name: 'Pre-Algebra',
+   code: 'ARYA26',
+   subject: { label: 'Math', cls: 'sp-math' },
+   teacher: { name: 'Arya Nayak', email: 'arya@ktkacton.com' },
+   grades: '5–8',
+   schedule: 'Fridays, 5:15–6:00 PM ET',
+   classes: 6,
+   dates: 'Oct 2, 9, 16, 23, 30 · Nov 6',
+   description: 'Bridge the gap between arithmetic and algebra. Students will work with variables, expressions, equations, inequalities, and introductory graphing. Designed for students who want to build a solid foundation before moving into formal algebra.',
+   zoom: 'https://us06web.zoom.us/meeting/register/2LpkCrqEQ2yAk5bmu4c-iw'
+  },
+  {
+   name: 'Spanish Fundamentals',
+   code: 'JA2026',
+   subject: { label: 'Spanish', cls: 'sp-lang' },
+   teacher: { name: 'Josephine Abakah', email: 'josie@ktkacton.com' },
+   grades: '6–7',
+   schedule: 'Sundays, 12:00–1:00 PM ET',
+   classes: 8,
+   dates: 'Oct 4, 11, 18, 25 · Nov 1, 8, 15, 22',
+   description: 'A beginner-friendly introduction to Spanish. Students will learn basic vocabulary, greetings, everyday phrases, and simple conversation skills. Perfect for students with no prior Spanish experience who want to get started.',
+   zoom: 'https://us06web.zoom.us/meeting/register/csjHrOrATVSykLDJbHDR3Q'
+  },
+  {
+   name: 'Entrepreneurship 101',
+   code: 'AA2026',
+   subject: { label: 'Business', cls: 'sp-biz' },
+   teacher: { name: 'Anjaneya Aggarwal', email: 'anjaneya@ktkacton.com' },
+   grades: '6–12',
+   schedule: 'Mondays, 3:00–4:00 PM ET',
+   classes: 8,
+   dates: 'Oct 5, 12, 19, 26 · Nov 2, 9, 16, 23',
+   description: 'Learn how real businesses are built from the ground up. Students will explore ideation, market research, pitching, and the basics of entrepreneurship. Includes hands-on activities and a final project where students create and present their own business idea.',
+   zoom: 'https://us06web.zoom.us/meeting/register/-MucSmXTSCWXvmiZDf_kwg'
+  }
+ ];
 
- 
- 
- 
- // ===== STUDENT CLASS CODE LOOKUP =====
- // Class codes map to courses with Zoom links
- const classCodeData = {
-  'SJ2026': { course: 'Beginner AMC 8 Prep', teacher: 'Saina Joshi', schedule: 'Sundays, 2:00-3:00 PM ET', dates: 'Oct 4, 11, 18, 25; Nov 1, 8, 15, 22', zoom: 'https://us06web.zoom.us/meeting/register/P43h2XhhSW6dQ0cdTMZSuQ' },
-  'MG2026': { course: 'Math Fundamentals', teacher: 'Max Geng', schedule: 'Saturdays, 11:00 AM-12:00 PM ET', dates: 'Oct 3, 10, 17, 24, 31; Nov 7, 14, 21', zoom: 'https://us06web.zoom.us/meeting/register/j7X_OKc2TmWuz28diyCEMg' },
-  'AN2026': { course: 'Geometry', teacher: 'Ayan Nayak', schedule: 'Sundays, 1:00-1:45 PM ET', dates: 'Oct 4, 11, 18, 25; Nov 1, 8', zoom: 'https://us06web.zoom.us/meeting/register/QBLHRFtOTxeS03hoNqXrgw' },
-  'ARYA26': { course: 'Pre-Algebra', teacher: 'Arya Nayak', schedule: 'Fridays, 5:15-6:00 PM ET', dates: 'Oct 2, 9, 16, 23, 30; Nov 6', zoom: 'https://us06web.zoom.us/meeting/register/2LpkCrqEQ2yAk5bmu4c-iw' },
-  'JA2026': { course: 'Spanish Fundamentals', teacher: 'Josephine Abakah', schedule: 'Sundays, 12:00-1:00 PM ET', dates: 'Oct 4, 11, 18, 25; Nov 1, 8, 15, 22', zoom: 'https://us06web.zoom.us/meeting/register/csjHrOrATVSykLDJbHDR3Q' },
-  'AA2026': { course: 'Entrepreneurship 101', teacher: 'Anjaneya Aggarwal', schedule: 'Mondays, 3:00-4:00 PM ET', dates: 'Oct 5, 12, 19, 26; Nov 2, 9, 16, 23', zoom: 'https://us06web.zoom.us/meeting/register/-MucSmXTSCWXvmiZDf_kwg' }
- };
+ // Everything below is derived from COURSES — do not add course data here.
+ const COURSES_BY_NAME = {};
+ const COURSES_BY_CODE = {};
+ const teacherCodes = {};
+ const teacherZoomLinks = {};
+ const teacherCourseDetails = {};
+ const classCodeData = {};
+ COURSES.forEach(function(course){
+  COURSES_BY_NAME[course.name] = course;
+  COURSES_BY_CODE[course.code] = course;
+  const teacher = course.teacher || {};
+  if(!teacherCodes[course.code]){
+   teacherCodes[course.code] = { name: teacher.name || '', email: teacher.email || '', courses: [] };
+  }
+  teacherCodes[course.code].courses.push(course.name);
+  teacherZoomLinks[course.name] = course.zoom;
+  teacherCourseDetails[course.name] = { grades: course.grades, schedule: course.schedule, dates: course.dates };
+  classCodeData[course.code] = {
+   course: course.name,
+   teacher: teacher.name || '',
+   schedule: course.schedule,
+   dates: course.dates,
+   zoom: course.zoom
+  };
+ });
+
+ // Build the Courses page cards and the signup dropdown from COURSES.
+ function renderCourses(){
+  const list = document.getElementById('courseList');
+  if(!list) return;
+  list.innerHTML = '';
+  COURSES.forEach(function(course){
+   const card = document.createElement('div');
+   card.className = 'course-card';
+   card.style.cssText = 'flex-direction:column;gap:12px;';
+
+   const top = document.createElement('div');
+   top.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;';
+   const info = document.createElement('div');
+
+   const pill = document.createElement('span');
+   pill.className = 'subj-pill ' + ((course.subject && course.subject.cls) || 'sp-math');
+   pill.textContent = (course.subject && course.subject.label) || '';
+
+   const name = document.createElement('h3');
+   name.className = 'c-name';
+   name.textContent = course.name;
+
+   const tag = document.createElement('p');
+   tag.className = 'c-tag';
+   tag.textContent = 'Teacher: ' + ((course.teacher && course.teacher.name) || '') + ' · Grades ' + course.grades;
+
+   info.appendChild(pill);
+   info.appendChild(name);
+   info.appendChild(tag);
+   top.appendChild(info);
+   card.appendChild(top);
+
+   const desc = document.createElement('p');
+   desc.className = 'c-desc';
+   desc.textContent = course.description || '';
+   card.appendChild(desc);
+
+   const meta = document.createElement('div');
+   meta.className = 'c-meta';
+   meta.style.cssText = 'flex-wrap:wrap;';
+   [course.schedule, '⏱ ' + course.classes + ' classes', course.dates].forEach(function(text){
+    const item = document.createElement('span');
+    item.className = 'c-meta-item';
+    item.textContent = text;
+    meta.appendChild(item);
+   });
+   card.appendChild(meta);
+
+   list.appendChild(card);
+  });
+
+  const select = document.getElementById('su-course');
+  if(select){
+   while(select.options.length > 1){ select.remove(1); }
+   COURSES.forEach(function(course){
+    const option = document.createElement('option');
+    option.textContent = course.name;
+    select.appendChild(option);
+   });
+  }
+ }
+ renderCourses();
 
  function joinByCode(){
   const code = document.getElementById('jc-code').value.trim().toUpperCase();
@@ -1434,6 +1466,12 @@
    loadEnrolledStudents(courseName);
   });
  }
+ // Signup rows come from the public sheet, so escape them before using HTML.
+ function escapeHtml(value){
+  return String(value == null ? '' : value)
+   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+   .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+ }
  function loadEnrolledStudents(courseName){
   const sectionId = 'tl-students-' + courseName.replace(/\s+/g,'-');
   const section = document.getElementById(sectionId);
@@ -1450,9 +1488,9 @@
     let html = '<p style="font-size:0.85rem;font-weight:700;margin-top:10px;margin-bottom:6px;">Enrolled Students (' + students.length + ')</p>';
     html += '<div style="display:flex;flex-direction:column;gap:6px;">';
     students.forEach(function(s){
-     const child = s['Child Name']||s.childName||'Student';
-     const grade = s['Grade']||s.grade||'?';
-     const email = s['Email']||s.email||'';
+     const child = escapeHtml(s['Child Name']||s.childName||'Student');
+     const grade = escapeHtml(s['Grade']||s.grade||'?');
+     const email = escapeHtml(s['Email']||s.email||'');
      html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--off);border-radius:8px;border:1px solid var(--border);font-size:0.85rem;">' +
       '<span><strong>' + child + '</strong> · Grade ' + grade + '</span>' +
       '<span style="color:var(--lighter);">' + email + '</span></div>';
