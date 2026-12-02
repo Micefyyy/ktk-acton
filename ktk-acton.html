@@ -1583,7 +1583,8 @@ footer p{font-size:.84rem;line-height:1.7;}
   return SITE_API_URL;
  }
  function apiUrl(path){ return siteApiBase() + path; }
- var teacherAuth = null;
+ // The dashboard keeps only the short-lived token the Worker issued at login.
+ var teacherSessionToken = null;
  var studentsPromise = null;
  async function teacherCodeLogin(){
   const name = document.getElementById('tl-name').value.trim();
@@ -1595,7 +1596,7 @@ footer p{font-size:.84rem;line-height:1.7;}
   if(!name || !code || !pass){err.textContent='Please fill in all fields.';err.style.display='block';return;}
   if(btn){ btn.disabled = true; btn.textContent = 'Checking...'; }
   try {
-   const response = await fetch(zoomApiBase() + '/api/login', {
+   const response = await fetch(apiUrl('/api/teacher/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code: code, password: pass })
@@ -1603,7 +1604,7 @@ footer p{font-size:.84rem;line-height:1.7;}
    const data = await response.json();
    if(!data.success){ throw new Error(data.error || 'Invalid code or password. Please try again.'); }
    currentTeacher = { name: name, code: data.code, email: data.email, courses: (data.courses && data.courses.length ? data.courses : ((teacherCodes[data.code]||{}).courses||[])) };
-   teacherAuth = { code: code, password: pass };
+   teacherSessionToken = data.token || null;
    studentsPromise = null;
    document.getElementById('tl-login').style.display='none';
    document.getElementById('tl-dashboard').style.display='block';
@@ -1757,7 +1758,7 @@ footer p{font-size:.84rem;line-height:1.7;}
    studentsPromise = fetch(apiUrl('/api/students'),{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(teacherAuth || {})
+    body:JSON.stringify({ token: teacherSessionToken })
    }).then(function(r){
     return r.json().catch(function(){return {};}).then(function(data){
      if(!r.ok || !data.success) throw new Error(data.error || 'Could not load students.');
@@ -1880,7 +1881,7 @@ footer p{font-size:.84rem;line-height:1.7;}
 
  function teacherCodeLogout(){
   currentTeacher = null;
-  teacherAuth = null;
+  teacherSessionToken = null;
   studentsPromise = null;
   document.getElementById('tl-login').style.display='block';
   document.getElementById('tl-dashboard').style.display='none';

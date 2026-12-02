@@ -73,8 +73,8 @@ function clean(value, max) {
 let schemaReady = null;
 function ensureSchema(db) {
   if (!schemaReady) {
-    schemaReady = db
-      .prepare(
+    schemaReady = (async function () {
+      await db.prepare(
         "CREATE TABLE IF NOT EXISTS signups (" +
           "id INTEGER PRIMARY KEY AUTOINCREMENT," +
           "created_at TEXT NOT NULL," +
@@ -85,14 +85,40 @@ function ensureSchema(db) {
           "course TEXT NOT NULL," +
           "notes TEXT NOT NULL DEFAULT ''" +
         ")"
-      )
-      .run()
-      .catch(function (err) {
-        schemaReady = null;
-        throw err;
-      });
+      ).run();
+      await db.prepare(
+        "CREATE TABLE IF NOT EXISTS teacher_sessions (" +
+          "token_hash TEXT PRIMARY KEY," +
+          "teacher_code TEXT NOT NULL," +
+          "email TEXT NOT NULL," +
+          "courses TEXT NOT NULL," +
+          "expires_at TEXT NOT NULL" +
+        ")"
+      ).run();
+    })().catch(function (err) {
+      schemaReady = null;
+      throw err;
+    });
   }
   return schemaReady;
+}
+
+// Teacher sessions: the password is sent once, at login, and the dashboard
+// uses a random token for one hour instead of resending credentials.
+const SESSION_TTL_MS = 60 * 60 * 1000;
+
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), function (byte) {
+    return byte.toString(16).padStart(2, "0");
+  }).join("");
+}
+
+function newSessionToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, function (byte) {
+    return byte.toString(16).padStart(2, "0");
+  }).join("");
 }
 
 // Best-effort flood guard: 8 signups per IP per 10 minutes.
@@ -128,14 +154,20 @@ async function proxy(request, url) {
 
 // A teacher's code + password are checked by the class server, which owns the
 // credentials. Only students in that teacher's courses are returned.
-async function teacherSession(body) {
+async function teacherSession(request, body) {
   const code = clean(body && body.code, 40).toUpperCase();
   const password = String((body && body.password) || "");
   if (!code || !password) return null;
 
+  const headers = { "content-type": "application/json", accept: "application/json" };
+  // Keep the class server's per-teacher-IP login limit meaningful now that
+  // every login arrives from this Worker rather than the visitor's browser.
+  const clientIp = request.headers.get("cf-connecting-ip");
+  if (clientIp) headers["x-forwarded-for"] = clientIp;
+
   const res = await fetch(new URL("/api/login", API_ORIGIN), {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
+    headers: headers,
     body: JSON.stringify({ code: code, password: password })
   });
   const data = await res.json().catch(function () {
@@ -206,28 +238,73 @@ async function handleStats(env) {
   });
 }
 
+async function handleTeacherLogin(request, env) {
+  if (!env.DB) return json({ success: false, error: "Signups are not configured yet." }, 503);
+
+  const body = await request.json().catch(function () {
+    return null;
+  });
+  const session = await teacherSession(request, body);
+  if (!session) return json({ success: false, error: "Invalid code or password. Please try again." }, 401);
+
+  await ensureSchema(env.DB);
+  const token = newSessionToken();
+  const now = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS).toISOString();
+  const code = String(session.code || (body && body.code) || "").toUpperCase();
+  const courses = Array.isArray(session.courses) ? session.courses : [];
+
+  await env.DB.prepare("DELETE FROM teacher_sessions WHERE expires_at <= ?").bind(now).run();
+  await env.DB.prepare(
+    "INSERT INTO teacher_sessions (token_hash, teacher_code, email, courses, expires_at) VALUES (?, ?, ?, ?, ?)"
+  )
+    .bind(await sha256Hex(token), code, String(session.email || ""), JSON.stringify(courses), expiresAt)
+    .run();
+
+  return json({
+    success: true,
+    token: token,
+    code: code,
+    email: session.email || "",
+    courses: courses,
+    expiresAt: expiresAt
+  });
+}
+
 async function handleStudents(request, env) {
   if (!env.DB) return json({ success: false, error: "Signups are not configured yet." }, 503);
 
   const body = await request.json().catch(function () {
     return null;
   });
-  const session = await teacherSession(body);
-  if (!session) return json({ success: false, error: "Teacher sign-in was not accepted." }, 401);
+  const token = String((body && body.token) || "");
+  if (!token) return json({ success: false, error: "Please sign in again." }, 401);
 
   await ensureSchema(env.DB);
+  const session = await env.DB.prepare(
+    "SELECT courses FROM teacher_sessions WHERE token_hash = ? AND expires_at > ?"
+  )
+    .bind(await sha256Hex(token), new Date().toISOString())
+    .first();
+  if (!session) return json({ success: false, error: "Your session expired. Please sign in again." }, 401);
+
+  let courses = [];
+  try {
+    courses = JSON.parse(session.courses || "[]");
+  } catch (err) {
+    courses = [];
+  }
+
   const result = await env.DB.prepare(
     "SELECT child_name, grade, email, course FROM signups ORDER BY created_at DESC LIMIT 500"
   ).all();
 
   let rows = result.results || [];
-  if (Array.isArray(session.courses) && session.courses.length) {
-    rows = rows.filter(function (row) {
-      return session.courses.indexOf(row.course) !== -1;
-    });
-  } else {
-    rows = [];
-  }
+  rows = courses.length
+    ? rows.filter(function (row) {
+        return courses.indexOf(row.course) !== -1;
+      })
+    : [];
 
   return json({ success: true, students: rows });
 }
@@ -259,6 +336,10 @@ export default {
             return withCors(request, json({ success: false, error: "Method not allowed." }, 405));
           }
           return withCors(request, await handleStats(env));
+        }
+        if (url.pathname === "/api/teacher/login") {
+          if (request.method !== "POST") return withCors(request, json({ success: false, error: "Method not allowed." }, 405));
+          return withCors(request, await handleTeacherLogin(request, env));
         }
         if (url.pathname === "/api/students") {
           if (request.method !== "POST") return withCors(request, json({ success: false, error: "Method not allowed." }, 405));
