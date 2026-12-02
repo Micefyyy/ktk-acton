@@ -4,448 +4,675 @@
  <meta charset="UTF-8"/>
  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
  <meta name="description" content="Kids Teaching Kids — a student-led nonprofit offering free online courses for elementary and middle school students. Sign up today!"/>
-<title>Kids Teaching Kids</title>
+<title>Kids Teaching Kids — free online courses taught by students</title>
+ <meta name="theme-color" content="#146b4e"/>
+ <meta property="og:title" content="Kids Teaching Kids"/>
+ <meta property="og:description" content="A student-run nonprofit running free online courses for elementary and middle school students in Acton, Massachusetts and beyond."/>
+ <meta property="og:type" content="website"/>
+ <meta property="og:url" content="https://ktk-acton-site-review-ytxtw5.freebuff.site/"/>
+ <meta property="og:image" content="https://ktk-acton-site-review-ytxtw5.freebuff.site/images/bake-sale-2.jpg"/>
+ <meta property="og:image:alt" content="KTK volunteers at a community bake sale in Acton"/>
+ <meta name="twitter:card" content="summary_large_image"/>
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23146b4e'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-size='38' fill='%23ffffff' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E"/>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://meet.jit.si/external_api.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
  <style>
- :root {
-  --white:#ffffff; --off:#f5f7fa; --border:#d0d8de;
-  --text:#1e293b; --soft:#475569; --lighter:#94a3b8;
-  --blue:#2aab82; --blue-dk:#1d8a67; --blue-lt:#e2f4ee;
-  --green:#22ad5c; --green-lt:#e2f7eb;
- --yellow:#f5c842; --yellow-lt:#fdf6dc;
- --coral:#e8604a; --coral-lt:#fdecea;
- --purple:#8b6bb1; --purple-lt:#f0ebf8;
- --radius:12px; --shadow:0 2px 16px rgba(0,0,0,0.07); --shadow-md:0 4px 28px rgba(0,0,0,0.10);
+/* ==========================================================================
+ KTK — design system (refresh)
+ Tokens keep the legacy names so the classroom / login CSS below still works.
+ ========================================================================== */
+:root{
+ --ink:#161c19; --ink-soft:#4c564f; --ink-mute:#8b938d;
+ --paper:#ffffff; --cream:#f6f4ef; --cream-2:#efece4;
+ --line:#e2ded4; --line-strong:#d3cec1;
+
+ --green:#146b4e; --green-dk:#0e5039; --green-lt:#e6efe9;
+ --gold:#c08a3e; --gold-lt:#f6eddd;
+
+ /* legacy aliases used by the app CSS further down */
+ --white:#ffffff; --off:var(--cream); --border:var(--line);
+ --text:var(--ink); --soft:var(--ink-soft); --lighter:var(--ink-mute);
+ --blue:var(--green); --blue-dk:var(--green-dk); --blue-lt:var(--green-lt);
+ --yellow:var(--gold); --yellow-lt:var(--gold-lt);
+ --coral:#b8563f; --coral-lt:#f8ece7;
+ --purple:#6b5a86; --purple-lt:#efeaf5;
+
+ --radius:14px; --radius-sm:8px;
+ --shadow:0 1px 2px rgba(22,28,25,.04), 0 10px 30px -18px rgba(22,28,25,.25);
+ --shadow-md:0 2px 4px rgba(22,28,25,.05), 0 18px 44px -22px rgba(22,28,25,.3);
+
+ --display:'Fraunces',Georgia,serif;
+ --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+ --wrap:1240px; --wrap-wide:1240px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+ font-family:var(--sans);
+ font-size:1rem;
+ line-height:1.7;
+ color:var(--ink);
+ background:var(--paper);
+ overflow-x:hidden;
+ -webkit-font-smoothing:antialiased;
+ text-rendering:optimizeLegibility;
+}
+::selection{background:var(--green);color:#fff;}
+img{max-width:100%;}
+a{color:inherit;}
+
+.scroll-progress{position:fixed;top:0;left:0;height:2px;background:var(--green);z-index:999;width:0%;transition:width .1s linear;}
+
+/* ---------------------------------------------------------------- NAV */
+nav{
+ position:sticky;top:0;z-index:200;
+ display:flex;align-items:center;justify-content:space-between;
+ height:72px;padding:0 max(40px,calc((100% - var(--wrap))/2));
+ background:rgba(255,255,255,.92);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border-bottom:1px solid var(--line);
+ transition:box-shadow .25s,border-color .25s;
+}
+nav.scrolled{box-shadow:0 12px 30px -24px rgba(22,28,25,.5);}
+.nav-brand{display:flex;align-items:center;gap:11px;cursor:pointer;text-decoration:none;}
+.nav-circle{
+ width:34px;height:34px;border-radius:9px;
+ background:var(--green);color:#fff;
+ display:flex;align-items:center;justify-content:center;
+ font-family:var(--display);font-size:1.05rem;font-weight:600;letter-spacing:.02em;
+}
+.nav-brand-text{font-family:var(--display);font-size:1.06rem;font-weight:600;color:var(--ink);letter-spacing:-.005em;}
+.nav-brand-text span{color:var(--green);}
+.nav-links{display:flex;align-items:center;gap:2px;}
+.nav-links a{
+ font-size:.86rem;font-weight:500;color:var(--ink-soft);
+ text-decoration:none;padding:8px 12px;border-radius:7px;
+ cursor:pointer;transition:color .18s,background .18s;
+}
+.nav-links a:hover{color:var(--ink);background:var(--cream);}
+.nav-enroll{
+ background:var(--green)!important;color:#fff!important;
+ border-radius:7px!important;padding:9px 16px!important;
+ font-weight:600!important;font-size:.84rem!important;
+}
+.nav-enroll:hover{background:var(--green-dk)!important;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:6px;}
+.hamburger span{width:22px;height:1.8px;background:var(--ink);border-radius:2px;display:block;}
+
+/* --------------------------------------------------------------- PAGES */
+.page{display:none;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.page.active>*{animation:fadeUp .3s ease both;}
+
+/* ---------------------------------------------------------------- HERO */
+.hero{
+ position:relative;overflow:hidden;
+ display:flex;align-items:flex-end;
+ min-height:min(720px,86vh);
+ padding:0;
+ background:#1b2a24;color:#fff;
+}
+.hero-slideshow{position:absolute;inset:0;z-index:1;}
+.hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:slide-fade 27s linear infinite;}
+.hero-slide:nth-child(1){animation-delay:0s;}
+.hero-slide:nth-child(2){animation-delay:9s;}
+.hero-slide:nth-child(3){animation-delay:18s;}
+.hero-scrim{
+ position:absolute;inset:0;z-index:2;
+ background:
+  linear-gradient(90deg,rgba(14,32,25,.9) 0%,rgba(14,32,25,.72) 42%,rgba(14,32,25,.28) 100%),
+  linear-gradient(0deg,rgba(14,32,25,.85) 0%,rgba(14,32,25,0) 55%);
+}
+@keyframes slide-fade{0%{opacity:0;transform:scale(1.05);}4%{opacity:1;}30%{opacity:1;transform:scale(1);}36%{opacity:0;}100%{opacity:0;}}
+@media(prefers-reduced-motion:reduce){
+ .hero-slide{animation:none;}
+ .hero-slide:nth-child(1){opacity:1;}
+ .hero-slide:nth-child(2),.hero-slide:nth-child(3){opacity:0;}
+}
+.hero-inner{
+ position:relative;z-index:3;
+ width:100%;max-width:calc(var(--wrap-wide) + 80px);
+ margin:0 auto;padding:0 40px 64px;
+}
+.hero-badge{
+ display:inline-flex;align-items:center;gap:8px;
+ background:rgba(255,255,255,.1);
+ border:1px solid rgba(255,255,255,.22);
+ color:rgba(255,255,255,.9);
+ font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+ padding:7px 14px;border-radius:6px;margin-bottom:26px;
+}
+.hero h1{
+ font-family:var(--display);
+ font-size:clamp(2.5rem,6vw,4.35rem);
+ font-weight:600;line-height:1.02;letter-spacing:-.025em;
+ max-width:15ch;margin-bottom:22px;color:#fff;
+}
+.hero h1 em{font-style:italic;color:#e9d7a8;}
+.hero-sub{
+ font-size:1.06rem;line-height:1.65;color:rgba(255,255,255,.82);
+ max-width:46ch;margin-bottom:32px;
+}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.btn-white{
+ background:#fff;color:var(--green-dk);
+ border-radius:8px;
+ font-family:var(--sans);font-weight:600;font-size:.93rem;
+ text-decoration:none;
+ transition:transform .15s,background .15s;
+}
+.btn-white:hover{background:#f2f6f3;transform:translateY(-1px);}
+.btn-ghost{
+ background:transparent;color:#fff;
+ border:1px solid rgba(255,255,255,.45);
+ border-radius:8px;
+ font-weight:500;font-size:.93rem;text-decoration:none;
+ cursor:pointer;transition:background .18s,border-color .18s;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.75);}
+.btn-magnetic{transition:transform .18s ease;}
+.btn-magnetic:hover{transform:translateY(-1px);}
+.hero-proof{
+ display:flex;flex-wrap:wrap;gap:0 28px;
+ margin-top:46px;padding-top:22px;
+ border-top:1px solid rgba(255,255,255,.18);
+ max-width:560px;
+}
+.hero-proof div{font-size:.84rem;color:rgba(255,255,255,.72);}
+.hero-proof strong{
+ font-family:var(--display);font-weight:600;font-size:1.15rem;
+ color:#fff;margin-right:6px;
+}
+
+/* ------------------------------------------------------------- MARQUEE */
+.marquee-wrap{
+ overflow:hidden;background:var(--cream);
+ border-bottom:1px solid var(--line);
+ padding:15px 0;position:relative;
+}
+.marquee-track{display:flex;width:max-content;animation:marquee 80s linear infinite;}
+.marquee-track:hover{animation-play-state:paused;}
+.marquee-item{
+ display:inline-flex;align-items:center;gap:10px;padding:0 26px;
+ font-size:.8rem;font-weight:500;letter-spacing:.02em;
+ color:var(--ink-mute);white-space:nowrap;
+}
+.marquee-item .mi-dot{width:3px;height:3px;border-radius:50%;background:var(--green);opacity:.5;flex-shrink:0;}
+@keyframes marquee{0%{transform:translateX(0);}100%{transform:translateX(-33.333%);}}
+
+/* ------------------------------------------------------------- SECTION */
+.section{padding:96px 40px;}
+.section-inner{max-width:var(--wrap);margin:0 auto;}
+.section-inner.wide{max-width:var(--wrap-wide);}
+.section-center{text-align:left;}
+.eyebrow{
+ display:block;font-size:.72rem;font-weight:600;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--green);margin-bottom:14px;
+}
+h2.stitle{
+ font-family:var(--display);font-size:clamp(1.75rem,3.4vw,2.5rem);
+ font-weight:600;line-height:1.12;letter-spacing:-.02em;
+ margin-bottom:16px;max-width:22ch;color:var(--ink);
+}
+.slead{font-size:1.05rem;line-height:1.75;color:var(--ink-soft);max-width:62ch;margin-bottom:38px;}
+hr.div{border:none;border-top:1px solid var(--line);margin:64px 0;}
+
+/* mission split */
+.mission-grid{
+ display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;
+}
+.mission-grid .slead{margin-bottom:26px;}
+.mission-photo{
+ width:100%;aspect-ratio:4/3;object-fit:cover;
+ border-radius:var(--radius);display:block;
+}
+.mission-caption{font-size:.8rem;color:var(--ink-mute);margin-top:10px;}
+
+/* ------------------------------------------------------------- BUTTONS */
+/* every control is the same height so paired buttons sit on one line */
+.btn-white,.btn-ghost,.btn-blue,.btn-outline{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-height:44px;padding:0 20px;line-height:1;
+}
+.btn-blue{
+ background:var(--green);color:#fff;
+ border-radius:8px;
+ font-family:var(--sans);font-weight:600;font-size:.86rem;
+ text-decoration:none;border:none;cursor:pointer;
+ transition:background .18s;
+}
+.btn-blue:hover{background:var(--green-dk);}
+.btn-outline{
+ background:transparent;color:var(--ink);
+ border:1px solid var(--line-strong);
+ border-radius:8px;
+ font-family:var(--sans);font-weight:600;font-size:.88rem;
+ text-decoration:none;cursor:pointer;
+ transition:border-color .18s,background .18s;
+}
+.btn-outline:hover{border-color:var(--ink);background:var(--cream);}
+
+/* ---------------------------------------------------------- HOW IT WORKS */
+.how-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:0;margin-top:8px;
+ border-top:1px solid var(--line);
+}
+.how-card{
+ text-align:left;padding:32px 34px 8px 0;
+ border-right:1px solid var(--line);
+ background:none;
+}
+.how-card:last-child{border-right:none;padding-right:0;}
+.how-card:nth-child(2),.how-card:nth-child(3){padding-left:34px;}
+.how-icon{
+ width:auto;height:auto;background:none;border-radius:0;margin:0 0 14px;
+ display:block;font-family:var(--display);font-size:1.35rem;font-weight:600;
+ color:var(--green);letter-spacing:.02em;
+}
+.how-card h3{font-family:var(--sans);font-size:1.02rem;font-weight:600;margin-bottom:7px;color:var(--ink);}
+.how-card p{font-size:.94rem;color:var(--ink-soft);line-height:1.65;}
+
+/* --------------------------------------------------------------- IMPACT */
+.stats-band{background:var(--cream);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.impact-head{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;margin-bottom:44px;}
+.impact-head .stitle{margin-bottom:0;}
+.impact-head .slead{margin-bottom:4px;font-size:.98rem;}
+.stats-row{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:0;margin:0 0 44px;border-top:1px solid var(--line-strong);
+}
+.stat-box{
+ text-align:left;padding:26px 26px 26px 0;background:none;border:none;box-shadow:none;
+ border-right:1px solid var(--line);
+}
+.stat-box:last-child{border-right:none;}
+.stat-box::before{display:none;}
+.stat-box:nth-child(n+2){padding-left:26px;}
+.stat-num{
+ font-family:var(--display);font-size:clamp(2.1rem,4vw,2.9rem);
+ font-weight:600;line-height:1;color:var(--ink);letter-spacing:-.02em;
+}
+.stat-num::after{content:'+';font-size:.6em;color:var(--green);margin-left:2px;vertical-align:super;}
+.stat-box:nth-child(4) .stat-num::after{content:'';}
+.stat-label{font-size:.82rem;font-weight:500;color:var(--ink-mute);margin-top:8px;}
+
+.chart-card{
+ background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+ box-shadow:none;padding:26px 28px 20px;
+}
+.chart-title{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:22px;}
+#liveBars{display:block;}
+.lb-row{display:grid;grid-template-columns:repeat(4,1fr);}
+.lb-bars{height:200px;}
+.lb-col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;}
+.lbar-val{
+ font-family:var(--display);font-weight:600;font-size:1.5rem;color:var(--ink);
+ margin-bottom:10px;opacity:0;transform:translateY(6px);
+ transition:opacity .5s ease,transform .5s ease;line-height:1;text-align:center;
+}
+.lbar{
+ width:64px;max-width:100%;height:0;
+ background:var(--green)!important;
+ border-radius:3px 3px 0 0;box-shadow:none;
+ transition:height 1.2s cubic-bezier(.22,1,.36,1);
+}
+.lb-col:nth-child(2) .lbar{background:#3c8a6b!important;}
+.lb-col:nth-child(3) .lbar{background:#6aa78f!important;}
+.lb-col:nth-child(4) .lbar{background:#9bc4b3!important;}
+.lb-labels{border-top:1px solid var(--line-strong);}
+.lbar-label{
+ font-size:.78rem;font-weight:500;letter-spacing:.01em;
+ color:var(--ink-mute);text-align:center;padding:10px 6px 0;
+}
+.live-note{font-size:.78rem;color:var(--ink-mute);margin-top:16px;}
+
+/* --------------------------------------------------------- TESTIMONIALS */
+.quotes-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:8px;}
+.quotes-col h3{
+ font-family:var(--sans);font-size:.74rem;font-weight:600;
+ letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute);
+ margin-bottom:6px;padding-bottom:12px;border-bottom:1px solid var(--line);
+}
+.quote-stack{display:flex;flex-direction:column;}
+.q{
+ background:none;border:none;border-radius:0;
+ padding:22px 0;border-bottom:1px solid var(--line);
+ box-shadow:none;
+}
+.q:hover{box-shadow:none;}
+.q-text{
+ font-family:var(--display);font-size:1.1rem;font-style:normal;font-weight:400;
+ color:var(--ink);line-height:1.45;margin-bottom:10px;
+}
+.q-by{font-size:.78rem;font-weight:500;color:var(--ink-mute);letter-spacing:.02em;}
+
+/* -------------------------------------------------------------- CONTACT */
+.contact-band{
+ background:var(--ink);color:#fff;padding:80px 40px;
+ border:none;text-align:center;
+}
+.contact-band h2{
+ font-family:var(--display);font-size:clamp(1.7rem,3vw,2.2rem);
+ font-weight:600;letter-spacing:-.02em;margin-bottom:10px;color:#fff;
+}
+.contact-band p{color:rgba(255,255,255,.65);font-size:.98rem;margin:0 auto 22px;max-width:52ch;}
+.contact-band .email-a{
+ font-family:var(--display);font-size:1.3rem;font-weight:600;
+ color:#e9d7a8;text-decoration:none;display:inline-block;margin-bottom:30px;
+}
+.contact-band .email-a:hover{text-decoration:underline;}
+.socials{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.social-pill{
+ display:inline-flex;align-items:center;gap:8px;
+ padding:9px 18px;border-radius:7px;
+ border:1px solid rgba(255,255,255,.22);
+ font-size:.84rem;font-weight:500;color:rgba(255,255,255,.85);
+ text-decoration:none;background:transparent;
+ transition:background .18s,border-color .18s;
+}
+.social-pill:hover{border-color:rgba(255,255,255,.6);color:#fff;background:rgba(255,255,255,.06);}
+
+/* -------------------------------------------------------------- COURSES */
+.course-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:20px;}
+.section-inner.courses-inner{max-width:var(--wrap-wide);}
+.course-card{
+ background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+ padding:26px 28px;box-shadow:none;
+ display:flex;flex-direction:column;gap:12px;align-items:stretch;
+ transition:border-color .2s,box-shadow .2s;
+}
+.course-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow);}
+.subj-pill{
+ display:inline-block;font-size:.68rem;font-weight:600;letter-spacing:.1em;
+ text-transform:uppercase;padding:4px 10px;border-radius:5px;margin-bottom:12px;
+ transition:none;cursor:default;
+}
+.subj-pill:hover{transform:none;box-shadow:none;}
+.sp-math{background:var(--green-lt);color:var(--green-dk);}
+.sp-sci{background:#e8f1e9;color:#2d6b45;}
+.sp-write{background:var(--purple-lt);color:#54456d;}
+.sp-lang{background:var(--coral-lt);color:#8f4130;}
+.sp-biz{background:var(--gold-lt);color:#8a6224;}
+.sp-hist{background:var(--gold-lt);color:#8a6224;}
+.sp-eng{background:var(--purple-lt);color:#54456d;}
+.sp-more{background:#fff;color:var(--ink-mute);border:1px solid var(--line);}
+.c-name{font-family:var(--display);font-size:1.28rem;font-weight:600;letter-spacing:-.01em;margin-bottom:2px;}
+.c-tag{font-size:.84rem;color:var(--ink-mute);font-style:normal;margin-bottom:8px;}
+.c-desc{font-size:.93rem;color:var(--ink-soft);line-height:1.65;}
+.c-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line);}
+.c-meta-item{display:flex;align-items:center;gap:5px;font-size:.8rem;font-weight:500;color:var(--ink-soft);}
+.c-aside{display:flex;flex-direction:column;gap:10px;align-items:flex-end;min-width:130px;}
+.free-tag{background:var(--green-lt);color:var(--green-dk);font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:5px;}
+.coming{background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:26px;text-align:center;font-size:.93rem;color:var(--ink-soft);}
+.info-banner{background:var(--cream);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:var(--radius-sm);padding:22px 24px;margin-top:24px;}
+.info-banner h3{font-family:var(--sans);font-weight:600;font-size:.95rem;margin-bottom:6px;}
+.info-banner p{font-size:.9rem;color:var(--ink-soft);line-height:1.7;}
+.alert{background:var(--gold-lt);border:1px solid #e4d3b2;border-radius:var(--radius-sm);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:32px;}
+.alert p{font-size:.9rem;font-weight:600;}
+.alert p small{font-weight:400;color:var(--ink-soft);}
+
+/* ---------------------------------------------------------------- ABOUT */
+.about-body{font-size:1.02rem;color:var(--ink-soft);line-height:1.8;max-width:66ch;}
+.about-body p+p{margin-top:18px;}
+.about-body strong{color:var(--ink);font-weight:600;}
+.about-sign{font-family:var(--display);font-size:1.02rem;font-style:italic;color:var(--green-dk);margin-top:28px;}
+.bake-sale-gallery{gap:14px!important;margin:24px 0 8px!important;}
+.bake-sale-gallery img{
+ width:calc(33.333% - 10px)!important;height:220px!important;
+ object-fit:cover;border-radius:var(--radius);border:none!important;
+}
+.feats{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+ margin-top:8px;border-top:1px solid var(--line);
+}
+.feat{
+ background:none;border:none;border-radius:0;
+ padding:26px 28px 10px 0;text-align:left;
+ border-right:1px solid var(--line);
+}
+.feat:nth-child(3n){border-right:none;}
+.feat:nth-child(3n+2),.feat:nth-child(3n){padding-left:28px;}
+.feat:hover{transform:none;box-shadow:none;}
+.feat-dot{display:none!important;}
+.feat-em{display:none;}
+.feat h4{font-family:var(--sans);font-size:.98rem;font-weight:600;margin-bottom:6px;color:var(--ink);}
+.feat p{font-size:.9rem;color:var(--ink-soft);line-height:1.65;}
+.chinatown{
+ background:var(--cream);border:1px solid var(--line);
+ border-radius:var(--radius);padding:36px 40px;margin-top:64px;
+}
+.chinatown h3{font-family:var(--display);font-size:1.4rem;font-weight:600;letter-spacing:-.01em;margin-bottom:10px;}
+.chinatown p{font-size:.95rem;color:var(--ink-soft);line-height:1.72;margin-bottom:12px;}
+
+/* -------------------------------------------------------------- HISTORY */
+.timeline{position:relative;padding-left:44px;max-width:720px;margin-top:8px;}
+.timeline::before{content:'';position:absolute;left:6px;top:10px;bottom:10px;width:1px;background:var(--line-strong);}
+.tl-item{position:relative;margin-bottom:40px;}
+.tl-dot{
+ position:absolute;left:-44px;top:6px;
+ width:13px;height:13px;border-radius:3px;
+ background:var(--green);color:transparent;
+ font-size:0;z-index:2;
+ box-shadow:0 0 0 5px var(--paper);
+}
+.tl-yr{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--green);margin-bottom:6px;}
+.tl-box{background:none;border:none;border-radius:0;padding:0;box-shadow:none;}
+.tl-box h3{font-family:var(--display);font-size:1.24rem;font-weight:600;letter-spacing:-.01em;margin-bottom:6px;}
+.tl-box p{font-size:.96rem;color:var(--ink-soft);line-height:1.72;max-width:60ch;}
+
+/* ---------------------------------------------------------------- STAFF */
+.slabel{
+ font-family:var(--display);font-size:1.55rem;font-weight:600;
+ letter-spacing:-.01em;text-align:left;margin-bottom:4px;
+ padding-bottom:14px;border-bottom:1px solid var(--line);
+}
+.ssub{text-align:left;color:var(--ink-mute);font-size:.9rem;margin-bottom:28px;}
+.board-grid,.fac-grid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));
+ gap:24px;
+}
+.board-grid{margin-bottom:56px;}
+.s-card{
+ display:flex;flex-direction:column;background:#fff;
+ border:1px solid var(--line);border-radius:var(--radius);
+ overflow:hidden;box-shadow:none;
+ transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+.s-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow);transform:none;}
+.s-ph{
+ position:relative;width:100%;height:220px;
+ display:flex;align-items:center;justify-content:center;
+ background:var(--cream-2);overflow:hidden;flex-shrink:0;
+}
+.s-ph img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block;position:relative;z-index:1;}
+.s-ph::before{content:"";position:absolute;inset:-8px;background-image:var(--photo);background-size:cover;background-position:center;filter:blur(18px);transform:scale(1.05);}
+.s-ph.gph,.s-ph.cph,.s-ph.pph,.s-ph.yph{background:var(--cream-2);}
+.s-init{font-family:var(--display);font-size:2.2rem;font-weight:600;letter-spacing:.02em;color:var(--green);opacity:.3;}
+.s-info{padding:20px 22px 24px;flex:1;display:flex;flex-direction:column;}
+.s-role{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--green);margin-bottom:6px;}
+.s-name{font-family:var(--display);font-size:1.2rem;font-weight:600;letter-spacing:-.01em;margin-bottom:8px;}
+.s-bio{font-size:.9rem;color:var(--ink-soft);line-height:1.62;flex:1;}
+
+/* ----------------------------------------------------------------- JOIN */
+.join-top{
+ background:var(--cream);border:1px solid var(--line);
+ border-radius:var(--radius);padding:44px 44px;text-align:left;margin-bottom:48px;
+}
+.join-top h2{font-family:var(--display);font-size:1.7rem;font-weight:600;letter-spacing:-.015em;margin-bottom:10px;}
+.join-top p{color:var(--ink-soft);font-size:.98rem;max-width:56ch;margin:0 0 22px;line-height:1.7;}
+.join-top .btn-white{background:var(--green);color:#fff;}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:48px;}
+.role-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px 28px;}
+.role-card h3{font-family:var(--display);font-size:1.16rem;font-weight:600;letter-spacing:-.01em;margin-bottom:10px;}
+.role-card p,.role-card li{font-size:.93rem;color:var(--ink-soft);line-height:1.7;}
+.role-card ul{padding-left:16px;margin-top:6px;}
+.role-card li{margin-bottom:4px;}
+.why-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:48px;border-top:1px solid var(--line);}
+.why-card{background:none;border:none;border-radius:0;padding:26px 28px 10px 0;text-align:left;border-right:1px solid var(--line);}
+.why-card:last-child{border-right:none;}
+.why-card:nth-child(2),.why-card:nth-child(3){padding-left:28px;}
+.why-n{font-family:var(--display);font-size:1.3rem;font-weight:600;color:var(--green);margin-bottom:10px;line-height:1;}
+.why-card h4{font-family:var(--sans);font-weight:600;font-size:.98rem;margin-bottom:6px;}
+.why-card p{font-size:.9rem;color:var(--ink-soft);line-height:1.65;}
+.add-info{background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:30px 32px;}
+.add-info h3{font-family:var(--display);font-size:1.12rem;font-weight:600;margin-bottom:10px;}
+.add-info p{font-size:.93rem;color:var(--ink-soft);line-height:1.72;margin-bottom:8px;}
+
+/* --------------------------------------------------------------- SIGNUP */
+.su-wrap{max-width:620px;margin:0 auto;}
+.su-intro{text-align:left;margin-bottom:32px;}
+.su-card{
+ background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+ padding:36px 36px;box-shadow:none;
+}
+.fg{margin-bottom:16px;}
+label{display:block;font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:6px;}
+input,select,textarea{
+ width:100%;padding:11px 13px;
+ border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+ font-family:var(--sans);font-size:.95rem;color:var(--ink);background:#fff;
+ outline:none;transition:border-color .18s,box-shadow .18s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(20,107,78,.12);}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.btn-sub{
+ width:100%;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);
+ padding:13px;cursor:pointer;font-family:var(--sans);font-size:.97rem;font-weight:600;
+ margin-top:6px;transition:background .18s;
+}
+.btn-sub:hover{background:var(--green-dk);transform:none;}
+.btn-green{background:var(--green);color:#fff;border-radius:var(--radius-sm);padding:11px 20px;font-weight:600;border:none;cursor:pointer;}
+.fn{text-align:center;font-size:.78rem;color:var(--ink-mute);margin-top:10px;}
+#suc{display:none;background:var(--green-lt);border:1px solid #b9d5c6;border-radius:var(--radius-sm);padding:20px;text-align:center;font-weight:600;color:var(--green-dk);font-size:.95rem;margin-top:14px;}
+
+/* --------------------------------------------------------------- FOOTER */
+footer{background:var(--ink);color:rgba(255,255,255,.6);padding:56px 40px 44px;text-align:center;position:relative;overflow:hidden;}
+.dot-field-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+.dot-field-wrap canvas{position:absolute;top:0;left:0;opacity:.5;}
+.dot-field-wrap svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+.flogo{font-family:var(--display);font-size:1.24rem;font-weight:600;color:#fff;margin-bottom:6px;letter-spacing:-.01em;}
+.flogo span{color:#e9d7a8;}
+footer p{font-size:.84rem;line-height:1.7;}
+.flinks{display:flex;justify-content:center;gap:22px;margin:20px 0 0;flex-wrap:wrap;}
+.flinks a{color:rgba(255,255,255,.55);text-decoration:none;font-size:.84rem;font-weight:400;cursor:pointer;transition:color .18s;}
+.flinks a:hover{color:#fff;}
+.flinks a::after{display:none;}
+.fdiv{border:none;border-top:1px solid rgba(255,255,255,.1);margin:26px auto;max-width:320px;}
+
+/* ------------------------------------------------------------- JOIN CLASS */
+.jc-wrap{max-width:560px;margin:0 auto;}
+.jc-toggle{text-align:center;font-size:.85rem;margin-top:24px;color:var(--ink-mute);}
+.jc-toggle a{color:var(--green);font-weight:600;cursor:pointer;text-decoration:none;}
+.jc-toggle a:hover{text-decoration:underline;}
+.jc-code-input{text-align:center;padding:34px 22px;}
+.jc-code-input input{
+ max-width:280px;font-size:1.35rem;text-align:center;letter-spacing:.3em;
+ text-transform:uppercase;font-weight:600;padding:14px 16px;
+ border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+}
+.jc-code-input input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(20,107,78,.12);}
+.jc-code-input .btn-blue{font-size:1rem;padding:13px 32px;margin-top:14px;}
+.jc-auth-forms{max-width:400px;margin:0 auto;}
+
+/* ---------------------------------------------------------- LEGACY BITS */
+.gradient-border{border:1px solid var(--line);border-radius:var(--radius);}
+.gradient-border::before{display:none;}
+.gradient-border:hover{transform:none;}
+.glow-card{background:none;}
+.tilt-card{transition:none;transform:none!important;}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:none;}
+.reveal-delay-1{transition-delay:.08s;}
+.reveal-delay-2{transition-delay:.16s;}
+.reveal-delay-3{transition-delay:.24s;}
+.blur-text-word{display:inline-block;will-change:transform,filter,opacity;}
+.blur-text{gap:.3em;justify-content:flex-start;}
+.btn-sub,.btn-blue,.btn-white{position:relative;overflow:hidden;}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.28);transform:scale(0);animation:ripple-anim .6s linear;pointer-events:none;}
+@keyframes ripple-anim{to{transform:scale(4);opacity:0;}}
+.coming-soon-wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:44px 40px;}
+.csw-text h3{font-family:var(--display);font-size:1.3rem;font-weight:600;margin-bottom:12px;}
+.csw-text p{font-size:.95rem;color:var(--ink-soft);line-height:1.72;margin-bottom:22px;}
+.csw-label{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-mute);margin-bottom:14px;display:block;}
+.csw-pills{display:flex;flex-wrap:wrap;gap:8px;}
+
+/* legacy gradient-border classes on hand-built cards must not re-box them */
+.feat.gradient-border{border:none;border-right:1px solid var(--line);}
+.feat.gradient-border:nth-child(3n){border-right:none;}
+.how-card.gradient-border{border:none;}
+
+/* ------------------------------------------------------------ RESPONSIVE */
+@media(max-width:1024px){
+ .section{padding:76px 32px;}
+ .mission-grid{gap:40px;}
+ .quotes-grid{gap:40px;}
+ .course-list{grid-template-columns:1fr;}
+}
+@media(max-width:860px){
+ nav{padding:0 20px;}
+ .nav-links{
+  display:none;flex-direction:column;position:fixed;top:72px;left:0;right:0;bottom:0;
+  background:#fff;padding:20px;gap:2px;overflow-y:auto;z-index:199;
  }
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;}
-  body{font-family:'Josefin Sans',sans-serif;background:var(--white);color:var(--text);line-height:1.6;overflow-x:hidden;}
-
-  /* SCROLL PROGRESS BAR */
-  .scroll-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--green),var(--yellow),var(--coral));z-index:999;width:0%;transition:width 0.1s linear;}
-
- /* NAV */
- nav{position:sticky;top:0;z-index:200;background:var(--white);border-bottom:1.5px solid var(--border);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:68px;}
- .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;cursor:pointer;}
- .nav-circle{width:40px;height:40px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:1.1rem;color:white;}
- .nav-brand-text{font-family:'Josefin Sans',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text);}
- .nav-brand-text span{color:var(--blue);}
- .nav-links{display:flex;align-items:center;gap:4px;}
- .nav-links a{font-size:0.9rem;font-weight:700;color:var(--soft);text-decoration:none;padding:7px 12px;border-radius:8px;transition:color 0.2s,background 0.2s;cursor:pointer;}
- .nav-links a:hover{color:var(--blue);background:var(--blue-lt);}
- .nav-enroll{background:var(--blue)!important;color:white!important;border-radius:50px!important;padding:8px 20px!important;font-weight:800!important;font-size:0.85rem!important;}
- .nav-enroll:hover{background:var(--blue-dk)!important;}
- .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
- .hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px;display:block;}
-
- /* PAGES */
- .page{display:none;} .page.active{display:block;}
- @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
- .page.active>*{animation:fadeUp 0.35s ease both;}
-
- /* HERO */
-  .hero{background:#24323d;color:white;text-align:center;padding:80px 24px 72px;position:relative;overflow:hidden;min-height:min(660px,80vh);display:flex;align-items:center;justify-content:center;}
-  .hero-inner{max-width:660px;margin:0 auto;position:relative;z-index:3;}
-  .hero-slideshow{position:absolute;inset:0;overflow:hidden;z-index:1;}
-  .hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:slide-fade 24s linear infinite;}
-  .hero-slide:nth-child(1){animation-delay:0s;}
-  .hero-slide:nth-child(2){animation-delay:8s;}
-  .hero-slide:nth-child(3){animation-delay:16s;}
-  .hero-scrim{position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,rgba(14,42,38,0.62) 0%,rgba(14,42,38,0.42) 45%,rgba(14,42,38,0.18) 100%);}
-  @keyframes slide-fade{0%{opacity:0;transform:scale(1.06);}3%{opacity:1;transform:scale(1.04);}30%{opacity:1;transform:scale(1);}37%{opacity:0;transform:scale(1);}100%{opacity:0;transform:scale(1);}}
-  @media(prefers-reduced-motion:reduce){.hero-slide{animation:none;} .hero-slide:nth-child(1){opacity:1;} .hero-slide:nth-child(2),.hero-slide:nth-child(3){opacity:0;}}
-
-
-
-  /* GRADIENT TEXT ANIMATION */
-  .hero h1{font-family:'Josefin Sans',sans-serif;font-size:clamp(2.4rem,7vw,3.8rem);font-weight:700;line-height:1.15;margin-bottom:20px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 18px rgba(0,0,0,0.5);}
-  .hero h1 em{font-style:italic;background:linear-gradient(90deg,var(--yellow),#ffdd57,var(--yellow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200% auto;animation:shimmer-text 3s linear infinite;}
-  @keyframes shimmer-text{0%{background-position:0% center;}100%{background-position:200% center;}}
-
-  /* MAGNETIC BUTTON */
-  .btn-magnetic{position:relative;transition:transform 0.2s ease;}
-  .btn-magnetic:hover{transform:scale(1.03);}
-  .btn-magnetic:active{transform:scale(0.97);}
-
-  /* MARQUEE STRIP */
-  .marquee-wrap{overflow:hidden;background:var(--off);border-top:1.5px solid var(--border);border-bottom:1.5px solid var(--border);padding:14px 0;position:relative;}
-  .marquee-track{display:flex;width:max-content;animation:marquee 20s linear infinite;}
-  .marquee-track:hover{animation-play-state:paused;}
-  .marquee-item{display:inline-flex;align-items:center;gap:8px;padding:0 28px;font-size:0.88rem;font-weight:700;color:var(--soft);white-space:nowrap;}
-  .marquee-item .mi-dot{width:6px;height:6px;border-radius:50%;background:#2aab82;flex-shrink:0;}.marquee-item:nth-child(3n+2) .mi-dot{background:#22c55e;}.marquee-item:nth-child(3n) .mi-dot{background:#16a34a;}
-  
-  
-  @keyframes marquee{0%{transform:translateX(0);}100%{transform:translateX(-33.333%);}}
-
-  /* ANIMATED GLOW BORDER CARDS */
-  .glow-card{position:relative;background:white;border-radius:var(--radius);overflow:hidden;}
-  .glow-card::before{content:'';position:absolute;inset:-2px;background:conic-gradient(from 0deg,var(--blue),var(--green),var(--yellow),var(--coral),var(--purple),var(--blue));border-radius:calc(var(--radius) + 2px);z-index:-1;opacity:0;animation:none;}
-  .glow-card:hover::before{opacity:1;animation:rotate-glow 3s linear infinite;}
-  @keyframes rotate-glow{0%{filter:hue-rotate(0deg);}100%{filter:hue-rotate(360deg);}}
-
-  /* SCROLL REVEAL */
-  .reveal{opacity:0;transform:translateY(30px);transition:opacity 0.6s ease,transform 0.6s ease;}
-  .reveal.visible{opacity:1;transform:none;}
-  .reveal-delay-1{transition-delay:0.1s;}
-  .reveal-delay-2{transition-delay:0.2s;}
-  .reveal-delay-3{transition-delay:0.3s;}
-
-  /* 3D TILT CARDS */
-  .tilt-card{transition:transform 0.15s ease;transform-style:preserve-3d;perspective:1000px;}
-  .tilt-card:hover{box-shadow:var(--shadow-md);}
-
-  /* COUNTER STATS */
-  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:40px 0;}
-  .stat-box{text-align:center;padding:26px 12px 22px;background:white;border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);position:relative;}
-  .stat-box::before{content:'';display:block;width:54px;height:4px;border-radius:2px;background:var(--blue);margin:0 auto 12px;}
-  .stat-box:nth-child(2)::before{background:#2a9db5;}
-  .stat-box:nth-child(3)::before{background:var(--yellow);}
-  .stat-box:nth-child(4)::before{background:var(--coral);}
-  .stats-band{background:linear-gradient(180deg,#f1f7f4,white);border-top:1.5px solid var(--border);border-bottom:1.5px solid var(--border);}
-  .chart-card{background:white;border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
-  .lbar-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:clamp(56px,14vw,110px);}
-  .lbar{width:100%;max-width:74px;border-radius:10px 10px 4px 4px;height:0;transition:height 1.6s cubic-bezier(0.22,1,0.36,1);box-shadow:0 6px 18px rgba(0,0,0,0.18);position:relative;}
-  .lbar-wrap:hover .lbar{filter:brightness(1.12);}
-  .lbar-val{font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:clamp(1.1rem,3vw,1.6rem);color:var(--text);margin-bottom:8px;opacity:0;transform:translateY(8px);transition:opacity 0.6s ease,transform 0.6s ease;}
-  .lbar-label{margin-top:10px;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--soft);min-height:2.4em;display:flex;align-items:flex-start;justify-content:center;text-align:center;line-height:1.2;}
-  .lbar-wrap{justify-content:flex-start;}
-
-  .stat-num{font-family:'Josefin Sans',sans-serif;font-size:clamp(2rem,5vw,2.8rem);font-weight:700;color:var(--text);line-height:1.1;}
-  .stat-label{font-size:0.82rem;font-weight:600;color:var(--soft);margin-top:4px;}
-
-  /* PULSING CTA */
-  .btn-pulse{animation:pulse-glow 2s ease-in-out infinite;}
-  @keyframes pulse-glow{0%,100%{box-shadow:0 4px 16px rgba(0,0,0,0.15);}50%{box-shadow:0 4px 28px rgba(42,171,130,0.45),0 0 60px rgba(42,171,130,0.15);}}
-
-  /* STICKY NAV BLUR */
-  nav{transition:background 0.3s,box-shadow 0.3s;}
-  nav.scrolled{background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 2px 20px rgba(0,0,0,0.06);}
-
-  /* TYPING CURSOR */
-  .hero-sub::after{content:'|';animation:blink 1s step-end infinite;opacity:0.6;margin-left:2px;}
-  @keyframes blink{0%,100%{opacity:0.6;}50%{opacity:0;}}
-
-  /* GLOW QUOTE BORDERS */
-  .q{transition:border-left-color 0.3s,box-shadow 0.3s;}
-  .q:hover{box-shadow:0 4px 20px rgba(42,171,130,0.12);}
-  .q.gr:hover{box-shadow:0 4px 20px rgba(42,171,130,0.12);}
-
-  /* FLOATING EMOJI DECORATIONS */
-  .hero-inner::before{content:'';position:absolute;top:-30px;right:-40px;font-size:3rem;opacity:0.12;animation:float-emoji 6s ease-in-out infinite;pointer-events:none;z-index:0;}
-
-  /* ANIMATED SUBJECT PILLS */
-  .subj-pill{transition:transform 0.2s,box-shadow 0.2s;cursor:default;}
-  .subj-pill:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 4px 12px rgba(0,0,0,0.1);}
-
-  /* CARD STAGGER ENTRANCE */
-  @keyframes card-enter{from{opacity:0;transform:translateY(20px) scale(0.97);}to{opacity:1;transform:none;}}
-  .how-card{animation:card-enter 0.5s ease both;}
-  .how-card:nth-child(2){animation-delay:0.1s;}
-  .how-card:nth-child(3){animation-delay:0.2s;}
-
-  /* FOOTER LINK HOVER UNDERLINE */
-  .flinks a{position:relative;}
-  .flinks a::after{content:'';position:absolute;bottom:-2px;left:50%;width:0;height:1.5px;background:var(--yellow);transition:width 0.3s,left 0.3s;}
-  .flinks a:hover::after{width:100%;left:0;}
-
-  /* SOCIAL PILL GLOW */
-  .social-pill{transition:border-color 0.2s,color 0.2s,box-shadow 0.2s;}
-  .social-pill:hover{box-shadow:0 0 20px rgba(42,171,130,0.2);}
-
-  /* FEATURE CARD ICON BOUNCE */
-  .feat{transition:transform 0.2s,box-shadow 0.2s;}
-  .feat:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
-
-  /* RIPPLE EFFECT ON BUTTONS */
-  .btn-sub,.btn-blue,.btn-white{position:relative;overflow:hidden;}
-  .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,0.3);transform:scale(0);animation:ripple-anim 0.6s linear;pointer-events:none;}
-  @keyframes ripple-anim{to{transform:scale(4);opacity:0;}}
-
-  /* DOT FIELD */
-  .dot-field-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
-  .dot-field-wrap canvas{position:absolute;top:0;left:0;}
-  .dot-field-wrap svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
-
-  /* BLUR TEXT */
-  .blur-text-word{display:inline-block;will-change:transform,filter,opacity;}
-  .blur-text{gap:0.35em;justify-content:center;}
-
-  /* ANIMATED GRADIENT BORDER */
-  @keyframes gradient-rotate{from{--gradient-angle:0deg;}to{--gradient-angle:360deg;}}
-  @property --gradient-angle{syntax:'<angle>';initial-value:0deg;inherits:false;}
-  .gradient-border{position:relative;border-radius:16px;border:2.5px solid transparent;background-clip:padding-box,border-box;background-origin:padding-box,border-box;transition:transform 0.25s ease;}
-  .gradient-border::before{content:'';position:absolute;inset:-2.5px;border-radius:inherit;z-index:-1;background:conic-gradient(from var(--gradient-angle),#584827 0%,#c7a03c 37%,#f9de90 30%,#c7a03c 33%,#584827 40%,#584827 50%,#c7a03c 77%,#f9de90 80%,#c7a03c 83%,#584827 90%);animation:gradient-rotate 5s linear infinite;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;}
-  .gradient-border:hover{transform:scale(1.015);}
-  .gradient-border-fast::before{animation-duration:0.8s;}
-  .gradient-border-green::before{background:conic-gradient(from var(--gradient-angle),#166534 0%,#22c55e 37%,#86efac 30%,#22c55e 33%,#166534 40%,#166534 50%,#22c55e 77%,#86efac 80%,#22c55e 83%,#166534 90%);animation:gradient-rotate 4s linear infinite;}
-  .gradient-border-blue::before{background:conic-gradient(from var(--gradient-angle),#1e3a5f 0%,#3b82f6 37%,#93c5fd 30%,#3b82f6 33%,#1e3a5f 40%,#1e3a5f 50%,#3b82f6 77%,#93c5fd 80%,#3b82f6 83%,#1e3a5f 90%);animation:gradient-rotate 4s linear infinite;}
-  .gradient-border-coral::before{background:conic-gradient(from var(--gradient-angle),#7c2d12 0%,#ea580c 37%,#fdba74 30%,#ea580c 33%,#7c2d12 40%,#7c2d12 50%,#ea580c 77%,#fdba74 80%,#ea580c 83%,#7c2d12 90%);animation:gradient-rotate 4s linear infinite;}
-  .gradient-border-purple::before{background:conic-gradient(from var(--gradient-angle),#581c87 0%,#7c3aed 37%,#c4b5fd 30%,#7c3aed 33%,#581c87 40%,#581c87 50%,#7c3aed 77%,#c4b5fd 80%,#7c3aed 83%,#581c87 90%);animation:gradient-rotate 4s linear infinite;}
-
-  .page{display:none;}
-  .page.active{display:block;}
- .hero-badge{display:inline-block;background:rgba(255,255,255,0.18);color:white;font-size:0.76rem;font-weight:800;text-transform:uppercase;letter-spacing:2px;padding:5px 16px;border-radius:50px;margin-bottom:28px;}
-
- .hero-sub{font-size:1.08rem;opacity:0.9;max-width:500px;margin:0 auto 36px;line-height:1.72;text-shadow:0 1px 14px rgba(0,0,0,0.5);}
- .hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
- .btn-white{background:white;color:var(--blue-dk);padding:13px 28px;border-radius:50px;font-weight:800;font-size:0.97rem;text-decoration:none;display:inline-block;box-shadow:0 4px 16px rgba(0,0,0,0.15);transition:transform 0.15s,box-shadow 0.15s;}
- .btn-white:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2);}
- .btn-ghost{background:transparent;color:white;border:2px solid rgba(255,255,255,0.65);padding:12px 26px;border-radius:50px;font-weight:700;font-size:0.97rem;text-decoration:none;display:inline-block;cursor:pointer;transition:background 0.2s;}
- .btn-ghost:hover{background:rgba(255,255,255,0.15);}
-
- /* SECTIONS */
- .section{padding:72px 24px;}
- .section-inner{max-width:900px;margin:0 auto;}
-  .section-inner.wide{max-width:1600px;}
- .section-center{text-align:center;}
- .eyebrow{font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:3px;color:var(--blue);margin-bottom:10px;display:block;}
- h2.stitle{font-family:'Josefin Sans',sans-serif;font-size:clamp(1.6rem,4vw,2.3rem);font-weight:700;line-height:1.3;margin-bottom:16px;letter-spacing:0.5px;}
- .slead{font-size:1.02rem;color:var(--soft);line-height:1.75;max-width:600px;margin-bottom:44px;}
- .section-center .slead{margin-left:auto;margin-right:auto;}
- hr.div{border:none;border-top:1.5px solid var(--border);margin:56px 0;}
-
- /* BUTTONS */
- .btn-blue{background:var(--blue);color:white;padding:9px 20px;border-radius:50px;font-weight:800;font-size:0.82rem;text-decoration:none;display:inline-block;transition:background 0.2s;}
- .btn-blue:hover{background:var(--blue-dk);}
- .btn-outline{background:transparent;color:var(--blue);border:2px solid var(--blue);padding:10px 22px;border-radius:50px;font-weight:800;font-size:0.9rem;text-decoration:none;cursor:pointer;display:inline-block;transition:background 0.2s;}
- .btn-outline:hover{background:var(--blue-lt);}
-
- /* HOW IT WORKS */
- .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px;}
- .how-card{text-align:center;padding:8px;}
- .how-icon{width:60px;height:60px;border-radius:50%;background:var(--blue-lt);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-family:"Josefin Sans",sans-serif;font-size:1.4rem;font-weight:700;color:var(--blue);}
- .how-icon.g{background:var(--green-lt);color:var(--green);}
- .how-icon.y{background:var(--yellow-lt);color:#c48a00;}
- .how-card h3{font-family:'Josefin Sans',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:8px;}
- .how-card p{font-size:0.91rem;color:var(--soft);line-height:1.65;}
-
- /* QUOTES */
- .quotes-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:44px;}
- .quotes-col h3{font-family:'Josefin Sans',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:16px;}
- .quote-stack{display:flex;flex-direction:column;gap:10px;}
- .q{background:var(--off);border-left:3px solid var(--blue);border-radius:var(--radius);padding:14px 16px;}
- .q.gr{border-left-color:var(--green);}
- .q-text{font-size:0.91rem;font-style:italic;color:var(--text);line-height:1.58;margin-bottom:5px;}
- .q-by{font-size:0.76rem;font-weight:800;color:var(--soft);}
-
- /* CONTACT */
- .contact-band{background:var(--off);border-top:1.5px solid var(--border);border-bottom:1.5px solid var(--border);padding:56px 24px;text-align:center;}
- .contact-band h2{font-family:'Josefin Sans',sans-serif;font-size:2rem;font-weight:700;margin-bottom:8px;}
- .contact-band p{color:var(--soft);font-size:0.97rem;margin-bottom:20px;}
- .contact-band .email-a{font-size:1.1rem;font-weight:800;color:var(--blue);text-decoration:none;display:block;margin-bottom:24px;}
- .contact-band .email-a:hover{text-decoration:underline;}
- .socials{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
- .social-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:50px;border:1.5px solid var(--border);font-size:0.87rem;font-weight:700;color:var(--text);text-decoration:none;background:white;transition:border-color 0.2s,color 0.2s;}
- .social-pill:hover{border-color:var(--blue);color:var(--blue);}
-
- /* COURSES */
- .alert{background:var(--yellow-lt);border:1.5px solid #ddc850;border-radius:var(--radius);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:36px;}
- .alert p{font-size:0.93rem;font-weight:700;}
- .alert p small{font-weight:400;color:var(--soft);}
- .course-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:22px;}
- .section-inner.courses-inner{max-width:1150px;}
- .course-card{background:white;border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;align-items:stretch;transition:box-shadow 0.2s,border-color 0.2s;}
- .course-card:hover{box-shadow:var(--shadow-md);border-color:var(--blue);}
- .subj-pill{display:inline-block;font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;padding:3px 12px;border-radius:50px;margin-bottom:8px;}
- .sp-math{background:var(--blue-lt);color:var(--blue-dk);}
- .sp-sci{background:var(--green-lt);color:#2d7a4f;}
- .sp-write{background:var(--purple-lt);color:#5a3d8a;}
- .sp-lang{background:#ffe4e6;color:#b91c1c;}
- .sp-biz{background:#ccfbf1;color:#0f766e;}
- .c-name{font-family:'Josefin Sans',sans-serif;font-size:1.25rem;font-weight:700;margin-bottom:4px;}
- .c-tag{font-size:0.88rem;color:var(--soft);font-style:italic;margin-bottom:12px;}
- .c-desc{font-size:0.88rem;color:var(--soft);line-height:1.55;margin-bottom:0;}
- .c-meta{display:flex;flex-wrap:wrap;gap:10px;}
- .c-meta-item{display:flex;align-items:center;gap:5px;font-size:0.83rem;font-weight:600;color:var(--text);}
- .c-aside{display:flex;flex-direction:column;gap:10px;align-items:flex-end;min-width:130px;}
- .free-tag{background:var(--green-lt);color:#2d7a4f;font-size:0.77rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:4px 12px;border-radius:50px;}
- .coming{background:var(--off);border:1.5px dashed var(--border);border-radius:var(--radius);padding:26px;text-align:center;font-size:0.93rem;color:var(--soft);}
- .info-banner{background:var(--blue-lt);border:1.5px solid #a8d8c8;border-radius:var(--radius);padding:22px 26px;margin-top:28px;}
- .info-banner h3{font-family:'Josefin Sans',sans-serif;font-weight:700;margin-bottom:8px;}
- .info-banner p{font-size:0.91rem;color:var(--soft);line-height:1.68;}
-
- /* ABOUT */
- .about-body{font-size:0.99rem;color:var(--soft);line-height:1.82;}
- .about-body p+p{margin-top:16px;}
- .about-body strong{color:var(--text);}
- .about-sign{font-family:'Josefin Sans',sans-serif;font-size:1.05rem;font-style:italic;color:var(--blue-dk);margin-top:26px;}
- .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px;}
- .feat{background:var(--off);border:1.5px solid var(--border);border-radius:var(--radius);padding:22px 18px;text-align:center;}
- .feat-em{font-size:1.1rem;margin-bottom:8px;display:block;color:var(--blue);}
- .feat h4{font-family:'Josefin Sans',sans-serif;font-size:0.97rem;font-weight:700;margin-bottom:5px;}
- .feat p{font-size:0.83rem;color:var(--soft);line-height:1.5;}
- .chinatown{background:var(--yellow-lt);border:1.5px solid #ddc850;border-radius:var(--radius);padding:28px 32px;margin-top:44px;}
- .chinatown h3{font-family:'Josefin Sans',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:10px;}
- .chinatown p{font-size:0.93rem;color:var(--soft);line-height:1.7;margin-bottom:12px;}
-
- /* HISTORY */
- .timeline{position:relative;padding-left:38px;max-width:680px;}
- .timeline::before{content:'';position:absolute;left:16px;top:8px;bottom:8px;width:2px;background:var(--border);}
- .tl-item{position:relative;margin-bottom:36px;}
- .tl-dot{position:absolute;left:-30px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:800;color:white;z-index:2;}
- .tl-item:nth-child(2) .tl-dot{background:var(--green);}
- .tl-item:nth-child(3) .tl-dot{background:var(--coral);}
- .tl-item:nth-child(4) .tl-dot{background:var(--yellow);color:var(--text);}
- .tl-yr{font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--blue);margin-bottom:4px;}
- .tl-item:nth-child(2) .tl-yr{color:var(--green);}
- .tl-item:nth-child(3) .tl-yr{color:var(--coral);}
- .tl-item:nth-child(4) .tl-yr{color:#c48a00;}
- .tl-box{background:white;border:1.5px solid var(--border);border-radius:var(--radius);padding:18px 22px;box-shadow:var(--shadow);}
- .tl-box h3{font-family:'Josefin Sans',sans-serif;font-size:1.02rem;font-weight:700;margin-bottom:5px;}
- .tl-box p{font-size:0.88rem;color:var(--soft);line-height:1.62;}
-
- /* STAFF */
- .slabel{font-family:'Josefin Sans',sans-serif;font-size:1.45rem;font-weight:700;text-align:center;margin-bottom:4px;}
- .ssub{text-align:center;color:var(--soft);font-size:0.9rem;margin-bottom:22px;}
-   .board-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px;margin-bottom:40px;}
-   .fac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px;}
-   .s-card{display:flex;flex-direction:column;background:white;border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:box-shadow 0.2s,transform 0.2s;}
-   .s-card:hover{box-shadow:var(--shadow-md);transform:translateY(-3px);}
-   .s-ph{width:100%;height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue-lt),#c0e8d8);overflow:hidden;flex-shrink:0;}
-    .s-ph img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block;position:relative;z-index:1;}
-   .s-ph{position:relative;}
-   .s-ph::before{content:"";position:absolute;inset:-8px;background-image:var(--photo);background-size:cover;background-position:center;filter:blur(18px);transform:scale(1.05);}
-   .s-ph.gph{background:linear-gradient(135deg,var(--green-lt),#c5e8d0);}
-   .s-ph.cph{background:linear-gradient(135deg,var(--coral-lt),#f5cfc8);}
-   .s-ph.pph{background:linear-gradient(135deg,var(--purple-lt),#ddd1f0);}
-   .s-ph.yph{background:linear-gradient(135deg,var(--yellow-lt),#f5e7a0);}
-   .s-init{font-family:'Josefin Sans',sans-serif;font-size:3rem;font-weight:700;color:var(--blue);opacity:0.65;}
-   .s-ph.gph .s-init{color:var(--green);}
-   .s-ph.cph .s-init{color:var(--coral);}
-   .s-ph.pph .s-init{color:var(--purple);}
-   .s-ph.yph .s-init{color:#c48a00;}
-   .s-info{padding:22px 26px;flex:1;display:flex;flex-direction:column;}
-   .s-bio{flex:1;}
-   .s-role{font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--blue);margin-bottom:5px;}
-   .s-name{font-family:'Josefin Sans',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:8px;}
-   .s-bio{font-size:0.9rem;color:var(--soft);line-height:1.5;}
-
- /* JOIN */
- .join-top{background:linear-gradient(180deg,#eef7f2,white);color:var(--text);border:1.5px solid var(--border);border-radius:var(--radius);padding:38px 36px;text-align:center;margin-bottom:44px;}
- .join-top h2{font-family:'Josefin Sans',sans-serif;font-size:1.75rem;font-weight:700;margin-bottom:10px;}
- .join-top p{color:var(--soft);font-size:0.97rem;max-width:480px;margin:0 auto 22px;line-height:1.7;}
- .join-top .btn-white{background:var(--blue);color:white;}
- .roles{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:44px;}
- .role-card{background:var(--off);border:1.5px solid var(--border);border-radius:var(--radius);padding:26px 24px;}
- .role-card h3{font-family:'Josefin Sans',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:10px;}
- .role-card p,.role-card li{font-size:0.91rem;color:var(--soft);line-height:1.7;}
- .role-card ul{padding-left:16px;margin-top:6px;}
- .role-card li{margin-bottom:4px;}
- .why-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:44px;}
- .why-card{background:white;border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 18px;text-align:center;}
- .why-n{font-family:'Josefin Sans',sans-serif;font-size:1.9rem;font-weight:700;color:var(--blue);margin-bottom:4px;}
- .why-card h4{font-weight:800;font-size:0.93rem;margin-bottom:5px;}
- .why-card p{font-size:0.83rem;color:var(--soft);line-height:1.58;}
- .add-info{background:var(--blue-lt);border:1.5px solid #a8d8c8;border-radius:var(--radius);padding:26px 30px;}
- .add-info h3{font-family:'Josefin Sans',sans-serif;font-size:1.08rem;font-weight:700;margin-bottom:10px;}
- .add-info p{font-size:0.91rem;color:var(--soft);line-height:1.7;margin-bottom:8px;}
-
- /* SIGNUP */
- .su-wrap{max-width:640px;margin:0 auto;}
- .su-intro{text-align:center;margin-bottom:36px;}
- .su-card{background:white;border:1.5px solid var(--border);border-radius:16px;padding:38px 38px;box-shadow:var(--shadow-md);}
- .fg{margin-bottom:16px;}
- label{display:block;font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--text);margin-bottom:5px;}
- input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:8px;font-family:'Josefin Sans',sans-serif;font-size:0.95rem;color:var(--text);background:white;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
- input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,171,130,0.15);}
- .fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
- .btn-sub{width:100%;background:var(--blue);color:white;border:none;border-radius:50px;padding:13px;cursor:pointer;font-family:'Josefin Sans',sans-serif;font-size:0.97rem;font-weight:800;margin-top:6px;transition:background 0.2s,transform 0.15s;}
- .btn-sub:hover{background:var(--blue-dk);transform:translateY(-1px);}
- .fn{text-align:center;font-size:0.78rem;color:var(--lighter);margin-top:8px;}
- #suc{display:none;background:var(--green-lt);border:1.5px solid var(--green);border-radius:var(--radius);padding:20px;text-align:center;font-weight:700;color:#2d7a4f;font-size:0.97rem;margin-top:14px;}
-
- /* FOOTER */
- footer{background:#141b23;color:rgba(255,255,255,0.6);padding:40px 24px;text-align:center;}
- .flogo{font-family:'Josefin Sans',sans-serif;font-size:1.3rem;font-weight:700;color:white;margin-bottom:6px;}
- .flogo span{color:var(--yellow);}
- footer p{font-size:0.84rem;line-height:1.7;}
- .flinks{display:flex;justify-content:center;gap:18px;margin:14px 0;flex-wrap:wrap;}
- .flinks a{color:rgba(255,255,255,0.55);text-decoration:none;font-size:0.84rem;font-weight:600;cursor:pointer;transition:color 0.2s;}
- .flinks a:hover{color:var(--yellow);}
- .fdiv{border:none;border-top:1px solid rgba(255,255,255,0.1);margin:18px auto;max-width:300px;}
-
- /* RESPONSIVE */
- @media(max-width:768px){
- nav{padding:0 16px;}
- .nav-links{display:none;flex-direction:column;position:fixed;top:68px;left:0;right:0;bottom:0;background:white;padding:18px 20px;gap:3px;overflow-y:auto;z-index:199;}
  .nav-links.open{display:flex;}
+ .nav-links a{padding:13px 12px;font-size:1rem;}
  .hamburger{display:flex;}
- .hero{padding:52px 18px 44px;}
-  .how-grid,.feats,.why-row,.roles,.fr,.stats-row{grid-template-columns:1fr;}
-  .quotes-grid,.course-card,.course-list{grid-template-columns:1fr;}
-  .c-aside{flex-direction:row;align-items:center;}
-  .section{padding:50px 16px;}
-  .su-card{padding:26px 18px;}
-  }
+ .hero{min-height:78vh;}
+ .hero-inner{padding:0 24px 48px;}
+ .hero-proof{gap:0 20px;}
+ .section{padding:64px 20px;}
+ .mission-grid,.impact-head,.quotes-grid,.roles,.fr,.stats-row{grid-template-columns:1fr;}
+ .impact-head{gap:16px;margin-bottom:32px;}
+ .stats-row{border-top:none;gap:0;}
+ .stat-box{padding:20px 0!important;border-right:none;border-bottom:1px solid var(--line);}
+ .stat-box:last-child{border-bottom:none;}
+ .how-grid,.feats,.why-row{grid-template-columns:1fr;border-top:1px solid var(--line);}
+ .how-card,.feat,.why-card{
+  border-right:none;border-bottom:1px solid var(--line);
+  padding:26px 0!important;
+ }
+ .how-card:last-child,.feat:last-child,.why-card:last-child{border-bottom:none;}
+ .bake-sale-gallery img{width:100%!important;height:200px!important;}
+ .contact-band{padding:64px 20px;}
+ footer{padding:44px 20px 36px;}
+ .slabel{font-size:1.35rem;}
+}
+@media(max-width:560px){
+ .hero h1{font-size:2.35rem;}
+ .hero-sub{font-size:1rem;}
+ .board-grid,.fac-grid{grid-template-columns:1fr;}
+ .su-card{padding:26px 20px;}
+ .chinatown{padding:26px 22px;}
+ .join-top{padding:30px 24px;}
+ .course-list{grid-template-columns:1fr;}
+ .c-meta{gap:6px 12px;}
+}
 
-    .coming-soon-wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;background:var(--off);border:1.5px solid var(--border);border-radius:var(--radius);padding:48px 44px;}
-    .csw-text h3{font-family:'Josefin Sans',sans-serif;font-size:1.35rem;font-weight:700;margin-bottom:12px;}
-    .csw-text p{font-size:0.97rem;color:var(--soft);line-height:1.72;margin-bottom:22px;}
-    .csw-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--lighter);margin-bottom:14px;display:block;}
-    .csw-pills{display:flex;flex-wrap:wrap;gap:8px;}
-    .sp-hist{background:#fef3e2;color:#9a6000;}
-    .sp-eng{background:var(--purple-lt);color:#5a3d8a;}
-    .sp-more{background:white;color:var(--lighter);border:1.5px solid var(--border);}
- /* JOIN CLASS */
- .jc-wrap{max-width:600px;margin:0 auto;}
- .jc-toggle{text-align:center;font-size:0.85rem;margin-top:24px;color:var(--lighter);}
- .jc-toggle a{color:var(--blue);font-weight:700;cursor:pointer;text-decoration:none;}
- .jc-toggle a:hover{text-decoration:underline;}
- /* Demo mode */
- .jc-demo-bar{display:flex;align-items:center;gap:10px;background:var(--yellow-lt);border:1.5px solid #ddc850;border-radius:var(--radius);padding:10px 16px;margin-top:14px;font-size:0.84rem;}
- .jc-demo-bar .jdb-icon{font-size:1.1rem;flex-shrink:0;}
- .jc-demo-bar .jdb-text{flex:1;color:var(--text);line-height:1.5;}
- .jc-demo-bar .jdb-text strong{font-weight:800;}
- .jc-demo-btn{background:var(--yellow);color:#7a5400;border:none;border-radius:50px;padding:6px 16px;font-weight:800;font-size:0.78rem;cursor:pointer;white-space:nowrap;transition:background 0.2s;}
- .jc-demo-btn:hover{background:#e6b92e;}
- .jc-demo-active{background:var(--green-lt)!important;border-color:var(--green)!important;}
- .jc-code-input{text-align:center;padding:30px 20px;}
- .jc-code-input input{max-width:280px;font-size:1.5rem;text-align:center;letter-spacing:6px;text-transform:uppercase;font-weight:800;padding:14px 16px;border:2px solid var(--border);border-radius:12px;}
- .jc-code-input input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(42,171,130,0.15);}
- .jc-code-input .btn-blue{font-size:1.05rem;padding:14px 36px;margin-top:14px;}
- .jc-result{display:none;background:var(--green-lt);border:1.5px solid var(--green);border-radius:var(--radius);padding:28px 32px;margin-top:24px;}
- .jc-result h3{font-family:'Josefin Sans',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:8px;color:var(--text);}
- .jc-result p{font-size:0.93rem;color:var(--soft);line-height:1.7;}
- .jc-result .jc-zoom-link{display:inline-block;margin-top:14px;background:var(--blue);color:white;padding:12px 24px;border-radius:50px;font-weight:800;font-size:0.95rem;text-decoration:none;}
- .jc-result .jc-zoom-link:hover{background:var(--blue-dk);}
- .jc-error{display:none;background:var(--coral-lt);border:1.5px solid var(--coral);border-radius:var(--radius);padding:16px 20px;margin-top:20px;color:var(--coral);font-weight:700;text-align:center;font-size:0.93rem;}
- 
- 
- 
- .jc-auth-forms{max-width:400px;margin:0 auto;}
- .jc-auth-forms .fg input{font-size:0.95rem;}
- .jc-auth-switch{text-align:center;font-size:0.85rem;color:var(--lighter);margin-top:12px;}
- .jc-auth-switch a{color:var(--blue);font-weight:700;cursor:pointer;}
- .jc-gen-code{display:none;}
- .jc-gen-code .code-display{background:var(--off);border:1.5px dashed var(--border);border-radius:var(--radius);padding:20px;text-align:center;margin-top:16px;}
- .jc-gen-code .code-display .big-code{font-family:monospace;font-size:2.2rem;font-weight:800;letter-spacing:8px;color:var(--blue);}
- .jc-gen-code .code-display .copy-btn{display:inline-block;margin-top:10px;background:var(--blue);color:white;border:none;border-radius:50px;padding:8px 20px;font-weight:700;cursor:pointer;font-size:0.85rem;}
- .jc-auth-error{display:none;background:var(--coral-lt);border:1.5px solid var(--coral);border-radius:var(--radius);padding:12px 16px;margin-top:12px;color:var(--coral);font-weight:700;font-size:0.88rem;text-align:center;}
- .jc-teacher-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
- .jc-teacher-header h3{margin-bottom:0!important;}
- .jc-logout-btn{background:none;border:1.5px solid var(--border);border-radius:50px;padding:6px 16px;font-size:0.82rem;font-weight:700;color:var(--soft);cursor:pointer;transition:border-color 0.2s;}
- .jc-logout-btn:hover{border-color:var(--coral);color:var(--coral);}
 
- /* ===== CLASSROOM ===== */
- .cr-wrap{position:fixed;inset:0;top:68px;z-index:100;background:var(--text);}
+/* ===== CLASSROOM ===== */
+ .cr-wrap{position:fixed;inset:0;top:72px;z-index:100;background:var(--text);}
  .cr-header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--text);color:white;}
- .cr-header h3{font-family:'Josefin Sans',sans-serif;font-size:1rem;font-weight:700;}
+ .cr-header h3{font-family:'Fraunces',Georgia,serif;font-size:1rem;font-weight:700;}
  .cr-leave-btn{background:var(--coral);color:white;border:none;border-radius:50px;padding:8px 20px;font-weight:700;font-size:0.85rem;cursor:pointer;transition:background 0.2s;}
  .cr-leave-btn:hover{background:#c94a36;}
- #jitsiContainer{width:100%;height:calc(100vh - 68px - 48px);position:relative;overflow:hidden;}
+ #jitsiContainer{width:100%;height:calc(100vh - 72px - 48px);position:relative;overflow:hidden;}
  #jitsiContainer iframe{width:100%!important;height:100%!important;position:absolute!important;top:0!important;left:0!important;border:0!important;}
  /* Force Jitsi's own layout to fill the frame */
  #jitsiContainer .jitsi-meet{width:100%!important;height:100%!important;}
  .cr-notfound{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50vh;text-align:center;padding:40px;}
- .cr-notfound h2{font-family:'Josefin Sans',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:12px;}
+ .cr-notfound h2{font-family:'Fraunces',Georgia,serif;font-size:1.6rem;font-weight:700;margin-bottom:12px;}
  .cr-notfound p{color:var(--soft);max-width:400px;line-height:1.7;margin-bottom:20px;}
 
  /* ===== PRE-JOIN SCREEN (Zoom-like lobby) ===== */
- .prejoin{position:fixed;inset:0;top:68px;z-index:150;background:var(--off);display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:20px;}
+ .prejoin{position:fixed;inset:0;top:72px;z-index:150;background:var(--off);display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:20px;}
  .prejoin-card{background:white;border-radius:20px;box-shadow:var(--shadow-md);width:100%;max-width:860px;display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden;animation:fadeUp 0.4s ease both;}
  .prejoin-video{background:#1a1e2b;padding:32px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:380px;position:relative;}
  .prejoin-video video{width:100%;max-width:340px;border-radius:14px;background:#2a2e3b;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1);}
@@ -461,7 +688,7 @@
  .pj-mic-test .pj-dot.muted{background:var(--coral);}
  .prejoin-info{padding:32px 28px;display:flex;flex-direction:column;justify-content:center;}
  .prejoin-info .pj-badge{display:inline-block;background:var(--blue-lt);color:var(--blue-dk);font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;padding:4px 12px;border-radius:50px;margin-bottom:10px;width:fit-content;}
- .prejoin-info h2{font-family:'Josefin Sans',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:6px;}
+ .prejoin-info h2{font-family:'Fraunces',Georgia,serif;font-size:1.6rem;font-weight:700;margin-bottom:6px;}
  .prejoin-info .pj-meta{font-size:0.88rem;color:var(--soft);margin-bottom:20px;display:flex;flex-wrap:wrap;gap:8px;}
  .prejoin-info .pj-meta span{background:var(--off);padding:4px 12px;border-radius:6px;font-weight:600;}
  .pj-checks{display:flex;flex-direction:column;gap:8px;margin-bottom:22px;}
@@ -538,10 +765,10 @@
  .ts-browser-banner .ts-bb-text strong{font-weight:800;}
 
  /* ===== DEBUG PANEL ===== */
- .debug-panel{display:none;position:fixed;top:68px;right:20px;width:380px;max-height:calc(100vh - 100px);background:rgba(30,41,59,0.96);backdrop-filter:blur(14px);border-radius:16px;z-index:160;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.06);animation:fadeUp 0.25s ease both;}
+ .debug-panel{display:none;position:fixed;top:72px;right:20px;width:380px;max-height:calc(100vh - 100px);background:rgba(30,41,59,0.96);backdrop-filter:blur(14px);border-radius:16px;z-index:160;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.06);animation:fadeUp 0.25s ease both;}
  .debug-panel.open{display:flex;flex-direction:column;}
  .debug-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.06);}
- .debug-header h3{font-size:0.85rem;font-weight:700;color:white;font-family:'Josefin Sans',sans-serif;}
+ .debug-header h3{font-size:0.85rem;font-weight:700;color:white;font-family:'Fraunces',Georgia,serif;}
  .debug-close{background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;font-size:1.1rem;padding:4px;}
  .debug-close:hover{color:white;}
  .debug-body{padding:16px 18px;overflow-y:auto;flex:1;}
@@ -565,7 +792,7 @@
  /* Name input in pre-join */
  .pj-name-row{margin-bottom:16px;}
  .pj-name-label{display:block;font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--lighter);margin-bottom:4px;}
- .pj-name-input{width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:10px;font-family:'Josefin Sans',sans-serif;font-size:1rem;font-weight:600;color:var(--text);background:white;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+ .pj-name-input{width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:600;color:var(--text);background:white;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
  .pj-name-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,171,130,0.15);}
  .pj-name-input::placeholder{color:var(--lighter);font-weight:400;}
 
@@ -605,19 +832,19 @@
 <div class="scroll-progress" id="scrollProgress"></div>
 
 <nav>
- <div class="nav-brand" onclick="showPage('home')">
+ <a class="nav-brand" href="/home" onclick="return navGo(event,'home')">
  <div class="nav-circle">K</div>
  <div class="nav-brand-text">Kids Teaching <span>Kids</span></div>
- </div>
+ </a>
  <div class="nav-links" id="navLinks">
- <a onclick="showPage('home');cm()">Home</a>
- <a onclick="showPage('courses');cm()">Courses</a>
- <a onclick="showPage('about');cm()">About Us</a>
- <a onclick="showPage('history');cm()">Our History</a>
- <a onclick="showPage('staff');cm()">Staff</a>
-  <a onclick="showPage('joinclass');cm()">Join Class</a>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLSc3uQJE6gYcZKurAlEyoNaD4GSxCNq9xm81yJtp_flL2gaFaw/viewform?usp=header" target="_blank">Join KTK</a>
- <a onclick="showPage('signup');cm()" class="nav-enroll">Teacher Login</a>
+ <a href="/home" onclick="return navGo(event,'home')">Home</a>
+ <a href="/courses" onclick="return navGo(event,'courses')">Courses</a>
+ <a href="/about" onclick="return navGo(event,'about')">About Us</a>
+ <a href="/history" onclick="return navGo(event,'history')">Our History</a>
+ <a href="/staff" onclick="return navGo(event,'staff')">Staff</a>
+  <a href="/joinclass" onclick="return navGo(event,'joinclass')">Join Class</a>
+  <a href="https://forms.gle/CghUg2yYpWLDgXcN7" target="_blank" rel="noopener">Join KTK</a>
+ <a href="/signup" onclick="return navGo(event,'signup')" class="nav-enroll">Teacher Login</a>
  </div>
  <button class="hamburger" onclick="tm()" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav>
@@ -633,12 +860,17 @@
  <div class="hero-scrim"></div>
  </div>
  <div class="hero-inner">
- <div class="hero-badge gradient-border gradient-border-fast"> Free · Online · Student-Run</div>
- <h1>KIDS<br><em>Teaching</em><br>KIDS</h1>
- <p class="hero-sub">A student-led nonprofit offering free online courses for elementary and middle school students taught by passionate student volunteers.</p>
+ <div class="hero-badge">Free · Online · Student-run</div>
+ <h1>Kids teaching<br><em>kids.</em></h1>
+ <p class="hero-sub">Free online courses for elementary and middle school students, taught by high school volunteers who were sitting in those same seats not long ago.</p>
  <div class="hero-btns">
- <a href="https://docs.google.com/forms/d/e/1FAIpQLSc3uQJE6gYcZKurAlEyoNaD4GSxCNq9xm81yJtp_flL2gaFaw/viewform?usp=header" target="_blank" class="btn-white btn-magnetic btn-pulse"> Sign Up for Updates</a>
- <span class="btn-ghost btn-magnetic" onclick="showPage('about')">Learn More →</span>
+   <a href="https://docs.google.com/forms/d/e/1FAIpQLSc3uQJE6gYcZKurAlEyoNaD4GSxCNq9xm81yJtp_flL2gaFaw/viewform?usp=header" target="_blank" class="btn-white">Sign up for a course</a>
+ <span class="btn-ghost" onclick="showPage('staff')">Meet the teachers →</span>
+ </div>
+ <div class="hero-proof">
+ <div><strong>500+</strong>students taught</div>
+ <div><strong>40</strong>student teachers</div>
+ <div><strong>6 yrs</strong>running, always free</div>
  </div>
  </div>
  </div>
@@ -671,61 +903,79 @@
  </div>
  </div>
 
- <section class="section" style="background:white;">
- <div class="section-inner section-center">
- <span class="eyebrow blur-text">Our Mission</span>
- <h2 class="stitle blur-text">What is Kids Teaching Kids?</h2>
- <p class="slead">We are a student-run nonprofit that hosts free online courses throughout the year for elementary and middle school students. Our community-based approach covers English, science, history, math and more. We believe in creating a strong academic base and introducing supplemental lessons in an engaging way.</p>
- <span class="btn-outline" onclick="showPage('about')">Read More About Us</span>
+ <section class="section">
+ <div class="section-inner mission-grid">
+ <div>
+ <span class="eyebrow blur-text">Our mission</span>
+ <h2 class="stitle blur-text">School help, from people who were just there.</h2>
+ <p class="slead">We are a student-run nonprofit that runs free online courses through the school year for elementary and middle school students. Our volunteers cover English, science, history, math and more — with the goal of building a strong academic base and making the extra lesson the fun part of the week.</p>
+ <span class="btn-outline" onclick="showPage('about')">More about us</span>
+ </div>
+ <div>
+ <img loading="lazy" class="mission-photo" src="images/bake-sale-2.jpg" alt="KTK volunteers at a community bake sale in Acton"/>
+ <p class="mission-caption">KTK volunteers running a community bake sale in Acton.</p>
+ </div>
  </div>
  </section>
 
- <section class="section" style="background:var(--off);">
- <div class="section-inner section-center">
- <span class="eyebrow blur-text">How It Works</span>
- <h2 class="stitle blur-text">3 Simple Steps</h2>
+ <section class="section">
+ <div class="section-inner">
+ <span class="eyebrow blur-text">How it works</span>
+ <h2 class="stitle blur-text">Three steps, no cost.</h2>
  <div class="how-grid">
- <div class="how-card reveal gradient-border gradient-border-green">
- <div class="how-icon">1</div>
- <h3>Sign Up as a Student</h3>
- <p>Fill out our quick Google Form with your child's name, grade, and the course they'd like to join.</p>
+ <div class="how-card reveal">
+ <div class="how-icon">01</div>
+ <h3>Pick a course</h3>
+ <p>Browse this season's classes and fill in the short signup form with your child's name, grade and the course they want.</p>
  </div>
- <div class="how-card reveal reveal-delay-1 gradient-border gradient-border-blue">
- <div class="how-icon g">2</div>
- <h3>Join Your Class Online</h3>
-  <p>You'll receive a link by email. Click it at the scheduled time from any device — easy!</p>
+ <div class="how-card reveal reveal-delay-1">
+ <div class="how-icon">02</div>
+ <h3>Get the class link</h3>
+ <p>A confirmation email arrives with the schedule and a link. Everything runs live online, from any device.</p>
  </div>
- <div class="how-card reveal reveal-delay-2 gradient-border gradient-border-coral">
- <div class="how-icon y">3</div>
- <h3>Learn!</h3>
- <p>Enjoy fun, engaging sessions with friendly student teachers who genuinely care about your growth.</p>
+ <div class="how-card reveal reveal-delay-2">
+ <div class="how-icon">03</div>
+ <h3>Show up and learn</h3>
+ <p>Small, friendly sessions where kids can ask anything — taught by students close enough in age to remember what it was like.</p>
  </div>
  </div>
  </div>
  </section>
 
  <section class="section stats-band">
- <div class="section-inner section-center" style="margin-bottom:28px;">
- <span class="eyebrow blur-text">Our Impact</span>
- <h2 class="stitle blur-text">By the Numbers</h2>
+ <div class="section-inner wide">
+ <div class="impact-head">
+ <div>
+ <span class="eyebrow blur-text">Our impact</span>
+ <h2 class="stitle blur-text">Six years and counting.</h2>
  </div>
- <div class="section-inner" id="liveGraphWrap" style="display:none;">
- <div class="chart-card" style="padding:30px 16px 26px;">
- <div style="display:flex;align-items:flex-end;justify-content:center;gap:clamp(14px,4vw,44px);height:200px;padding:0 8px;" id="liveBars">
- <div class="lbar-wrap"><div class="lbar-val" id="bv-students">0</div><div class="lbar" id="bar-students" style="background:linear-gradient(180deg,#7ee2b0,#22ad5c);"></div><div class="lbar-label">Enrolled</div></div>
- <div class="lbar-wrap"><div class="lbar-val" id="bv-logins">0</div><div class="lbar" id="bar-logins" style="background:linear-gradient(180deg,#9ad9f5,#2a9db5);"></div><div class="lbar-label">Daily Logins</div></div>
- <div class="lbar-wrap"><div class="lbar-val" id="bv-courses">0</div><div class="lbar" id="bar-courses" style="background:linear-gradient(180deg,#ffe08a,#f5c842);"></div><div class="lbar-label">Courses</div></div>
- <div class="lbar-wrap"><div class="lbar-val" id="bv-states">0</div><div class="lbar" id="bar-states" style="background:linear-gradient(180deg,#f5a99b,#e8604a);"></div><div class="lbar-label">States</div></div>
+ <p class="slead">Started in 2020 by a handful of eighth graders, KTK now runs free classes every season — still entirely student-run and still free to every family.</p>
  </div>
- <div style="text-align:center;margin-top:16px;font-size:0.8rem;font-weight:700;color:var(--soft);">Live platform activity</div>
- </div>
- </div>
- <div class="section-inner section-center">
  <div class="stats-row">
- <div class="stat-box"><div class="stat-num" data-target="500">0</div><div class="stat-label">Students Taught</div></div>
- <div class="stat-box"><div class="stat-num" data-target="40">0</div><div class="stat-label">Student Teachers</div></div>
- <div class="stat-box"><div class="stat-num" data-target="15">0</div><div class="stat-label">Courses Offered</div></div>
- <div class="stat-box"><div class="stat-num" data-target="6">0</div><div class="stat-label">Years Running</div></div>
+ <div class="stat-box"><div class="stat-num" data-target="500">0</div><div class="stat-label">Students taught</div></div>
+ <div class="stat-box"><div class="stat-num" data-target="40">0</div><div class="stat-label">Student teachers</div></div>
+ <div class="stat-box"><div class="stat-num" data-target="15">0</div><div class="stat-label">Courses offered</div></div>
+ <div class="stat-box"><div class="stat-num" data-target="6">0</div><div class="stat-label">Years running</div></div>
+ </div>
+ <div id="liveGraphWrap" style="display:none;">
+ <div class="chart-card">
+ <div class="chart-title">Live on the platform</div>
+ <div id="liveBars">
+ <div class="lb-row lb-bars">
+ <div class="lb-col"><div class="lbar-val" id="bv-students">0</div><div class="lbar" id="bar-students"></div></div>
+ <div class="lb-col"><div class="lbar-val" id="bv-courses">0</div><div class="lbar" id="bar-courses"></div></div>
+ <div class="lb-col"><div class="lbar-val" id="bv-grades">0</div><div class="lbar" id="bar-grades"></div></div>
+ <div class="lb-col"><div class="lbar-val" id="bv-month">0</div><div class="lbar" id="bar-month"></div></div>
+ </div>
+ <div class="lb-row lb-labels">
+ <div class="lbar-label">Enrolled</div>
+ <div class="lbar-label">Courses</div>
+ <div class="lbar-label">Grades</div>
+ <div class="lbar-label">This month</div>
+ </div>
+ </div>
+ <p class="live-note">Updated live from the KTK signup database.</p>
+ </div>
  </div>
  </div>
  </section>
@@ -767,7 +1017,7 @@
  <a href="mailto:ktkacton@gmail.com" class="email-a">ktkacton@gmail.com</a>
  <div class="socials">
  <a href="https://www.facebook.com/groups/431314825265364/" target="_blank" class="social-pill">Facebook</a>
- <a href="http://youtube.com/channel/UCNuIQ_j2DDlwjOzOw4ySuvg" target="_blank" class="social-pill">YouTube</a>
+ <a href="https://youtube.com/channel/UCNuIQ_j2DDlwjOzOw4ySuvg" target="_blank" class="social-pill">YouTube</a>
  <a href="https://gofund.me/3d394acfc" target="_blank" class="social-pill">GoFundMe</a>
  <a href="mailto:ktkacton@gmail.com" class="social-pill">Email Us</a>
  </div>
@@ -783,22 +1033,23 @@
  <h2 class="stitle blur-text">Available Courses</h2>
  <p class="slead">Free online classes for K–8 students, held live on our platform. All of our courses are free. Pick a course below and sign up today!</p>
  <div class="su-card gradient-border gradient-border-green" id="signup-form-card" style="margin-bottom:32px;">
- <h3 style="font-family:'Josefin Sans',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:4px;">Sign Up for a Course</h3>
+ <h3 style="font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:700;margin-bottom:4px;">Sign Up for a Course</h3>
  <p style="font-size:0.88rem;color:var(--soft);margin-bottom:20px;">Free online classes for K-8 students. Takes less than 2 minutes. You will receive a confirmation email with details and schedule.</p>
- <div class="fg"><label>Parent / Guardian Name</label><input type="text" id="su-parent" placeholder="Jane Smith"/></div>
- <div class="fg"><label>Email Address</label><input type="email" id="su-email" placeholder="jane@email.com"/></div>
- <div class="fg"><label>Child's Full Name</label><input type="text" id="su-child" placeholder="Alex"/></div>
- <div class="fg"><label>Child's Grade</label><select id="su-grade"><option value="">Select grade...</option><option>K</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
- <div class="fg"><label>Course Interested In</label><select id="su-course"><option value="">Select a course...</option></select></div>
+ <div class="fg"><label for="su-parent">Parent / Guardian Name</label><input type="text" id="su-parent" placeholder="Jane Smith"/></div>
+ <div class="fg"><label for="su-email">Email Address</label><input type="email" id="su-email" placeholder="jane@email.com"/></div>
+ <div class="fg"><label for="su-child">Child's Full Name</label><input type="text" id="su-child" placeholder="Alex"/></div>
+ <div class="fg"><label for="su-grade">Child's Grade</label><select id="su-grade"><option value="">Select grade...</option><option>K</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+ <div class="fg"><label for="su-course">Course Interested In</label><select id="su-course"><option value="">Select a course...</option></select></div>
  <p style="font-size:0.82rem;color:var(--lighter);margin-bottom:16px;">All courses are held in the Eastern Time Zone.</p>
- <div class="fg"><label>Anything else? (optional)</label><textarea id="su-notes" rows="3" placeholder="Questions or accommodations..." style="resize:vertical;"></textarea></div>
- <button class="btn-blue" onclick="submitSignup()" style="width:100%;margin-top:4px;">Sign My Child Up!</button>
+ <div class="fg"><label for="su-notes">Anything else? (optional)</label><textarea id="su-notes" rows="3" placeholder="Questions or accommodations..." style="resize:vertical;"></textarea></div>
+ <button class="btn-blue" id="signup-submit" onclick="submitSignup()" style="width:100%;margin-top:4px;">Sign My Child Up!</button>
+ <div id="signup-error" role="alert" style="display:none;color:#c0392b;font-size:0.85rem;margin-top:10px;text-align:center;"></div>
  <p style="font-size:0.8rem;color:var(--lighter);margin-top:10px;text-align:center;">We will send a confirmation email within 24 hours with your class details.</p>
  
 </div>
 <div id="signup-success" style="display:none;text-align:center;padding:40px 20px;">
- <h3 style="font-family:'Josefin Sans',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:8px;">We will see you in class!</h3>
- <p style="font-size:0.9rem;color:var(--soft);">A confirmation email has been sent. Check your inbox for class details and schedule.</p>
+ <h3 style="font-family:'Fraunces',Georgia,serif;font-size:1.4rem;font-weight:700;margin-bottom:8px;">We will see you in class!</h3>
+ <p style="font-size:0.9rem;color:var(--soft);">Your signup is saved. We will email you class details and the schedule within 24 hours.</p>
  <button class="btn-blue" onclick="document.getElementById('signup-success').style.display='none';document.getElementById('signup-form-card').style.display='block';" style="margin-top:16px;">Sign Up Another Child</button>
 </div>
  <div class="course-list" id="courseList"></div>
@@ -826,10 +1077,10 @@
  <p style="max-width:600px;margin:0 auto;color:var(--lighter);">Beyond our online courses, KTK connects with the community in person through events like bake sales at local shops. These events help raise awareness, fund our programs, and let people see what we're all about.</p>
  </div>
  <div class="bake-sale-gallery" style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;align-items:center;margin:16px 0 32px;">
- <img src="images/bake-sale-1.jpg" alt="KTK Bake Sale" style="width:400px;height:300px;object-fit:cover;border-radius:12px;border:2px solid var(--border);"/>
- <img src="images/bake-sale-2.jpg" alt="KTK Bake Sale" style="width:400px;height:300px;object-fit:cover;border-radius:12px;border:2px solid var(--border);"/>
- <img src="images/bake-sale-3.jpg" alt="KTK Bake Sale" style="width:400px;height:300px;object-fit:cover;border-radius:12px;border:2px solid var(--border);"/>
- <img src="images/bake-sale-4.jpg" alt="KTK Bake Sale" style="width:400px;height:300px;object-fit:cover;object-position:center 25%;border-radius:12px;border:2px solid var(--border);"/>
+ <img loading="lazy" src="images/bake-sale-1.jpg" alt="KTK Bake Sale" style="width:400px;height:300px;object-fit:cover;border-radius:12px;border:2px solid var(--border);"/>
+ <img loading="lazy" src="images/bake-sale-2.jpg" alt="KTK Bake Sale" style="width:400px;height:300px;object-fit:cover;border-radius:12px;border:2px solid var(--border);"/>
+ <img loading="lazy" src="images/bake-sale-3.jpg" alt="KTK Bake Sale" style="width:400px;height:300px;object-fit:cover;border-radius:12px;border:2px solid var(--border);"/>
+ <img loading="lazy" src="images/bake-sale-4.jpg" alt="KTK Bake Sale" style="width:400px;height:300px;object-fit:cover;object-position:center 25%;border-radius:12px;border:2px solid var(--border);"/>
  </div>
  <hr class="div">
  <div class="feats">
@@ -905,16 +1156,16 @@
  <div class="section-center" style="margin-bottom:48px;">
  <span class="eyebrow blur-text">Meet the Team</span>
  <h2 class="stitle blur-text">The People Behind KTK</h2>
-   <p class="slead" style="margin-bottom:0;">Our board leads the organization, and our instructors bring every class to life all of them students themselves.</p>
+   <p class="slead" style="margin-bottom:0;">Our board leads the organization, and our instructors bring every class to life — all of them students themselves.</p>
   </div>
 
    <div class="slabel blur-text">Leadership Team</div>
   <div class="ssub">Meet the people who lead and run KTK!</div>
   <div class="board-grid">
-  <div class="s-card tilt-card"><div class="s-ph"><img src="images/Ayaan.jpg" alt="Ayaan Garg" style="object-position:center 33.4%;transform:translate(4.8%,0) scale(1.12);"></div><div class="s-info"><div class="s-role">Co-President</div><div class="s-name">Ayaan Garg</div><div class="s-bio">A sophomore at ABRHS who likes to play tennis and learn new math concepts. He loves to research and code, and has participated in numerous math-related state competitions. Whenever classmates are stuck, Ayaan is always willing to help!</div></div></div>
-  <div class="s-card tilt-card"><div class="s-ph"><img src="images/Anish.jpg" alt="Anish Misro" style="object-position:center 56.5%;transform:translate(1.8%,0) scale(1.07);"></div><div class="s-info"><div class="s-role">Vice President</div><div class="s-name">Anish Misro</div><div class="s-bio">A sophomore at ABRHS who loves soccer, basketball, volunteering at a local church, and is involved in science research, robotics, and debate. Excited to support younger students through KTK!</div></div></div>
-  <div class="s-card tilt-card"><div class="s-ph"><img src="images/AanyaGarg.png" alt="Aanya Garg" style="object-position:center 10.9%;transform:translate(3.2%,0) scale(1.09);"></div><div class="s-info"><div class="s-role">Director of Logistics</div><div class="s-name">Aanya Garg</div><div class="s-bio">Aanya is currently in 8th grade at RJ Grey Junior High School and loves learning, especially when it comes to math and science. She has participated in several math competitions, where she has learned a lot and enjoyed participating in. When she's not studying, you can find her playing tennis, reading, or listening to music. Aanya often helps her classmates who are struggling and explains it to them. She is excited to support students to learn and grow through KTK!</div></div></div>
-  <div class="s-card tilt-card"><div class="s-ph" style="--photo:url('images/Aidan.jpg')"><img src="images/Aidan.jpg" alt="Aidan Abayasinghe" style="object-fit:contain;"></div><div class="s-info"><div class="s-role">Director of Outreach</div><div class="s-name">Aidan Abayasinghe</div><div class="s-bio">A sophomore at ABRHS who loves friends and growing plants! Known for enthusiasm and positivity his motto: keep moving forward, no matter what.</div></div></div>
+  <div class="s-card tilt-card"><div class="s-ph"><img loading="lazy" src="images/Ayaan.jpg" alt="Ayaan Garg" style="object-position:center 33.4%;transform:translate(4.8%,0) scale(1.12);"></div><div class="s-info"><div class="s-role">Co-President</div><div class="s-name">Ayaan Garg</div><div class="s-bio">A sophomore at ABRHS who likes to play tennis and learn new math concepts. He loves to research and code, and has participated in numerous math-related state competitions. Whenever classmates are stuck, Ayaan is always willing to help!</div></div></div>
+  <div class="s-card tilt-card"><div class="s-ph"><img loading="lazy" src="images/Anish.jpg" alt="Anish Misro" style="object-position:center 56.5%;transform:translate(1.8%,0) scale(1.07);"></div><div class="s-info"><div class="s-role">Vice President</div><div class="s-name">Anish Misro</div><div class="s-bio">A sophomore at ABRHS who loves soccer, basketball, volunteering at a local church, and is involved in science research, robotics, and debate. Excited to support younger students through KTK!</div></div></div>
+  <div class="s-card tilt-card"><div class="s-ph"><img loading="lazy" src="images/AanyaGarg.png" alt="Aanya Garg" style="object-position:center 10.9%;transform:translate(3.2%,0) scale(1.09);"></div><div class="s-info"><div class="s-role">Director of Logistics</div><div class="s-name">Aanya Garg</div><div class="s-bio">Aanya is currently in 8th grade at RJ Grey Junior High School and loves learning, especially when it comes to math and science. She has participated in several math competitions, where she has learned a lot and enjoyed participating in. When she's not studying, you can find her playing tennis, reading, or listening to music. Aanya often helps her classmates who are struggling and explains it to them. She is excited to support students to learn and grow through KTK!</div></div></div>
+  <div class="s-card tilt-card"><div class="s-ph" style="--photo:url('images/Aidan.jpg')"><img loading="lazy" src="images/Aidan.jpg" alt="Aidan Abayasinghe" style="object-fit:contain;"></div><div class="s-info"><div class="s-role">Director of Outreach</div><div class="s-name">Aidan Abayasinghe</div><div class="s-bio">A sophomore at ABRHS who loves friends and growing plants! Known for enthusiasm and positivity his motto: keep moving forward, no matter what.</div></div></div>
   <div class="s-card tilt-card"><div class="s-ph gph"><div class="s-init">TK</div></div><div class="s-info"><div class="s-role">Co-President</div><div class="s-name">Tarun Kannan</div><div class="s-bio">A Senior at ABRHS with a deep interest in STEM research. Has been playing soccer competitively for 10 years and loves teaching STEM courses to young students!</div></div></div>
   <div class="s-card tilt-card"><div class="s-ph yph"><div class="s-init">SS</div></div><div class="s-info"><div class="s-role">Vice President</div><div class="s-name">Supreet Sathish</div><div class="s-bio">A Junior at ABRHS who participates in Speech and Volunteering, and manages marketing for many businesses including KTK. Enjoys basketball, TV, and hanging out with friends.</div></div></div>
   <div class="s-card tilt-card"><div class="s-ph gph"><div class="s-init">MC</div></div><div class="s-info"><div class="s-role">Director of Technology</div><div class="s-name">Maadhav Chandra</div><div class="s-bio">A 10th grader at ABRHS who enjoys family, volleyball, and coding. Always willing to step in and help when classmates are struggling.</div></div></div>
@@ -923,42 +1174,42 @@
   <div class="slabel blur-text" style="margin-top:48px;">Chapter Heads</div>
   <div class="ssub">Leading KTK chapters around the world!</div>
   <div class="fac-grid">
-  <div class="s-card"><div class="s-ph"><img src="images/Raunit.png" alt="Raunit Sharma" style="object-position:center 36.9%;transform:translate(-6%,0) scale(1.15);"></div><div class="s-info"><div class="s-role">Seattle (WA) Chapter Head</div><div class="s-name">Raunit Sharma</div><div class="s-bio">Passionate about building AI-powered software, exploring technologies, and creating products that solve real-world problems. He enjoys teaching computer science at KTK and is always looking for opportunities to make an impact.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/SrikrishnaNuvvula.png" alt="Srikrishna Nuvvula" style="object-position:center 21.3%;transform:translate(4.5%,0) scale(1.12);"></div><div class="s-info"><div class="s-role">Dallas (TX) Chapter Head</div><div class="s-name">Srikrishna Nuvvula</div><div class="s-bio">A sophomore at Rock Hill High School in Texas with a big interest in computer science and artificial intelligence. Active in debate, DECA, TSA, and Red Cross. Enjoys coding, playing chess, and basketball.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/Saina.jpg" alt="Saina Joshi" style="object-position:center 6.9%;transform:translate(13.1%,0) scale(1.29);"></div><div class="s-info"><div class="s-role">Lexington (MA) Chapter Head</div><div class="s-name">Saina Joshi</div><div class="s-bio">An 8th grader at William Diamond Middle School (Lexington) who is passionate about math and solving problems. Has competed in Mathcounts Chapter Competition and the AMCs. Enjoys cooking, baking, swimming, and spending time with friends and family.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/AnjaneyaAggarwal.png" alt="Anjaneya Aggarwal" style="object-position:center 0%;transform:translate(-2%,0) scale(1.07);"></div><div class="s-info"><div class="s-role">Westford (MA) Chapter Head</div><div class="s-name">Anjaneya Aggarwal</div><div class="s-bio">A rising sophomore at WA who enjoys Math, Science, and Business. Qualified for the International Career Development Conference as part of DECA and is a competitive swimmer.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/Aaditya.png" alt="Aaditya Barik" style="object-position:center 41.7%;transform:translate(1.3%,0) scale(1.06);"></div><div class="s-info"><div class="s-role">Co-Chapter Head (Acton)</div><div class="s-name">Aaditya Barik</div><div class="s-bio">A rising sophomore at ABRHS who helps with Math, Science, and English. Has competed in math competitions and Science Olympiad; also a competitive swimmer.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Raunit.png" alt="Raunit Sharma" style="object-position:center 36.9%;transform:translate(-6%,0) scale(1.15);"></div><div class="s-info"><div class="s-role">Seattle (WA) Chapter Head</div><div class="s-name">Raunit Sharma</div><div class="s-bio">Passionate about building AI-powered software, exploring technologies, and creating products that solve real-world problems. He enjoys teaching computer science at KTK and is always looking for opportunities to make an impact.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/SrikrishnaNuvvula.png" alt="Srikrishna Nuvvula" style="object-position:center 21.3%;transform:translate(4.5%,0) scale(1.12);"></div><div class="s-info"><div class="s-role">Dallas (TX) Chapter Head</div><div class="s-name">Srikrishna Nuvvula</div><div class="s-bio">A sophomore at Rock Hill High School in Texas with a big interest in computer science and artificial intelligence. Active in debate, DECA, TSA, and Red Cross. Enjoys coding, playing chess, and basketball.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Saina.jpg" alt="Saina Joshi" style="object-position:center 6.9%;transform:translate(13.1%,0) scale(1.29);"></div><div class="s-info"><div class="s-role">Lexington (MA) Chapter Head</div><div class="s-name">Saina Joshi</div><div class="s-bio">An 8th grader at William Diamond Middle School (Lexington) who is passionate about math and solving problems. Has competed in Mathcounts Chapter Competition and the AMCs. Enjoys cooking, baking, swimming, and spending time with friends and family.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/AnjaneyaAggarwal.png" alt="Anjaneya Aggarwal" style="object-position:center 0%;transform:translate(-2%,0) scale(1.07);"></div><div class="s-info"><div class="s-role">Westford (MA) Chapter Head</div><div class="s-name">Anjaneya Aggarwal</div><div class="s-bio">A rising sophomore at WA who enjoys Math, Science, and Business. Qualified for the International Career Development Conference as part of DECA and is a competitive swimmer.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Aaditya.png" alt="Aaditya Barik" style="object-position:center 41.7%;transform:translate(1.3%,0) scale(1.06);"></div><div class="s-info"><div class="s-role">Co-Chapter Head (Acton)</div><div class="s-name">Aaditya Barik</div><div class="s-bio">A rising sophomore at ABRHS who helps with Math, Science, and English. Has competed in math competitions and Science Olympiad; also a competitive swimmer.</div></div></div>
   <div class="s-card"><div class="s-ph"><div class="s-init">SG</div></div><div class="s-info"><div class="s-role">Livingston (NJ) Chapter Head</div><div class="s-name">Siddhanth Ganesh</div><div class="s-bio">A passionate leader bringing KTK to Livingston, New Jersey, dedicated to expanding free educational opportunities to more students.</div></div></div>
   <div class="s-card"><div class="s-ph gph"><div class="s-init">JN</div></div><div class="s-info"><div class="s-role">Madrid (Spain) Chapter Head</div><div class="s-name">Juan Nieto</div><div class="s-bio">A rising senior from Madrid, Spain who enjoys playing soccer and spending free time with his guitar. Always looking forward to educating kids in his hometown through KTK!</div></div></div>
-  <div class="s-card"><div class="s-ph" style="--photo:url('images/quinten.jpeg')"><img src="images/quinten.jpeg" alt="Quinten Karess" style="object-fit:contain;"></div><div class="s-info"><div class="s-role">Co-Chapter Head (Acton)</div><div class="s-name">Quinten Karess</div><div class="s-bio">Bio coming soon!</div></div></div>
+  <div class="s-card"><div class="s-ph" style="--photo:url('images/quinten.jpeg')"><img loading="lazy" src="images/quinten.jpeg" alt="Quinten Karess" style="object-fit:contain;"></div><div class="s-info"><div class="s-role">Co-Chapter Head (Acton)</div><div class="s-name">Quinten Karess</div><div class="s-bio">Co-leads the Acton chapter, helping recruit student instructors, set course schedules, and keep every season running smoothly.</div></div></div>
   </div>
 
   <div class="slabel blur-text" style="margin-top:48px;">Instructors</div>
   <div class="ssub">Our dedicated instructors!</div>
   <div class="fac-grid">
-  <div class="s-card"><div class="s-ph" style="--photo:url('images/Warren.jpeg')"><img src="images/Warren.jpeg" alt="Warren Zha" style="object-fit:contain;"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Warren Zha</div><div class="s-bio">A freshman at ABRHS with passion for piano and math competitions. Eager to make every student comfortable, have fun, and learn.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/Meghan.jpg" alt="Meghan Li" style="object-position:center 42.7%;transform:translate(14.9%,0) scale(1.32);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Meghan Li</div><div class="s-bio">A freshman at ABRHS. Won Best of Show in the 2024 Duck Stamp Contest and the World Dance Championships. Taught Spanish, dance, and cooking online during COVID!</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/Arya.png" alt="Arya Nayak" style="object-position:center 72.4%;transform:translate(-21.7%,0) scale(1.45);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Arya Nayak</div><div class="s-bio">A 9th grader who placed 12th at Mathcounts Chapter, qualified for Mathcounts State 2025, and earned AMC 8 Honor Roll (Top 5%) in 2024 and 2025.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/Ayan.jpg" alt="Ayan Nayak" style="object-position:center 38.8%;transform:translate(6%,0) scale(1.15);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Ayan Nayak</div><div class="s-bio">A rising 7th grader at RJ Grey. Scored 20 on AMC 8 2025, achieved 25/25 on USAMTS Round 2, and reached USACO Silver. Also a competitive swimmer.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/Max.png" alt="Max Geng" style="object-position:center 30.1%;transform:translate(-18.1%,0) scale(1.39);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Max Geng</div><div class="s-bio">A rising sophomore at ABRHS teaching math and music in simple, fun ways. Enjoys piano, swimming, and sports outside of KTK.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/Ashmit.png" alt="Ashmit Patnaik" style="object-position:center 21.4%;transform:translate(-3.1%,0) scale(1.09);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Ashmit Patnaik</div><div class="s-bio">An 8th grader at R.J. Grey Junior High who has competed in math competitions and participated in mathcounts as well as debate competitions. Also a Boy Scout who enjoys helping others learn. Outside of all of this, you can find him playing basketball or soccer. Excited to guide and support younger students through KTK!</div></div></div>
-  <div class="s-card"><div class="s-ph" style="--photo:url('images/Josephine.png')"><img src="images/Josephine.png" alt="Josephine Abakah" style="object-fit:contain;"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Josephine Abakah</div><div class="s-bio">A rising sophomore who played varsity basketball and track, making it to states. Her class leader, passionate about helping others truly understand.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/Hanwen.png" alt="Hanwen Tang" style="object-position:center 14.1%;transform:translate(26.5%,0) scale(1.55);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Hanwen Tang</div><div class="s-bio">A sophomore at ABRHS who enjoys coding, debate, math, flute, and volunteering at programs from chess to basketball. Thrilled to help kids learn!</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/krithangaddam.png" alt="Krithan Gaddam" style="object-position:center 22%;transform:translate(-6.3%,0) scale(1.15);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Krithan Gaddam</div><div class="s-bio">A sophomore at ABRHS with a passion for leadership, research, and community involvement. As a varsity volleyball player, he has developed strong teamwork, discipline, and communication skills both on and off the court. He enjoys exploring research opportunities and is always eager to learn something new. Known for being outgoing, approachable, and kind, Krithan values building meaningful connections and creating a welcoming environment for those around him. He is excited to contribute to KTK and make a positive impact through service and collaboration.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/saharsh.jpg" alt="Saharsh Komatireddy" style="object-position:center 29.2%;transform:translate(-2%,0) scale(1.07);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Saharsh Komatireddy</div><div class="s-bio">An 11th grader at ABRHS who enjoys family, volleyball, and building things. Always willing to step in and help when classmates are struggling.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/Matei.jpg" alt="Matei" style="object-position:center 74.3%;transform:translate(1.8%,0) scale(1.07);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Matei</div><div class="s-bio">Matei is a high school student who teaches Python and AI. He started CodeKombat, a beginner coding club, and enjoys helping new coders build their first real projects.</div></div></div>
+  <div class="s-card"><div class="s-ph" style="--photo:url('images/Warren.jpeg')"><img loading="lazy" src="images/Warren.jpeg" alt="Warren Zha" style="object-fit:contain;"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Warren Zha</div><div class="s-bio">A freshman at ABRHS with passion for piano and math competitions. Eager to make every student comfortable, have fun, and learn.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Meghan.jpg" alt="Meghan Li" style="object-position:center 42.7%;transform:translate(14.9%,0) scale(1.32);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Meghan Li</div><div class="s-bio">A freshman at ABRHS. Won Best of Show in the 2024 Duck Stamp Contest and the World Dance Championships. Taught Spanish, dance, and cooking online during COVID!</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Arya.png" alt="Arya Nayak" style="object-position:center 72.4%;transform:translate(-21.7%,0) scale(1.45);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Arya Nayak</div><div class="s-bio">A 9th grader who placed 12th at Mathcounts Chapter, qualified for Mathcounts State 2025, and earned AMC 8 Honor Roll (Top 5%) in 2024 and 2025.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Ayan.jpg" alt="Ayan Nayak" style="object-position:center 38.8%;transform:translate(6%,0) scale(1.15);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Ayan Nayak</div><div class="s-bio">A rising 7th grader at RJ Grey. Scored 20 on AMC 8 2025, achieved 25/25 on USAMTS Round 2, and reached USACO Silver. Also a competitive swimmer.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Max.png" alt="Max Geng" style="object-position:center 30.1%;transform:translate(-18.1%,0) scale(1.39);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Max Geng</div><div class="s-bio">A rising sophomore at ABRHS teaching math and music in simple, fun ways. Enjoys piano, swimming, and sports outside of KTK.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Ashmit.png" alt="Ashmit Patnaik" style="object-position:center 21.4%;transform:translate(-3.1%,0) scale(1.09);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Ashmit Patnaik</div><div class="s-bio">An 8th grader at R.J. Grey Junior High who has competed in math competitions and participated in mathcounts as well as debate competitions. Also a Boy Scout who enjoys helping others learn. Outside of all of this, you can find him playing basketball or soccer. Excited to guide and support younger students through KTK!</div></div></div>
+  <div class="s-card"><div class="s-ph" style="--photo:url('images/Josephine.png')"><img loading="lazy" src="images/Josephine.png" alt="Josephine Abakah" style="object-fit:contain;"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Josephine Abakah</div><div class="s-bio">A rising sophomore who played varsity basketball and track, making it to states. Her class leader, passionate about helping others truly understand.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Hanwen.png" alt="Hanwen Tang" style="object-position:center 14.1%;transform:translate(26.5%,0) scale(1.55);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Hanwen Tang</div><div class="s-bio">A sophomore at ABRHS who enjoys coding, debate, math, flute, and volunteering at programs from chess to basketball. Thrilled to help kids learn!</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/krithangaddam.png" alt="Krithan Gaddam" style="object-position:center 22%;transform:translate(-6.3%,0) scale(1.15);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Krithan Gaddam</div><div class="s-bio">A sophomore at ABRHS with a passion for leadership, research, and community involvement. As a varsity volleyball player, he has developed strong teamwork, discipline, and communication skills both on and off the court. He enjoys exploring research opportunities and is always eager to learn something new. Known for being outgoing, approachable, and kind, Krithan values building meaningful connections and creating a welcoming environment for those around him. He is excited to contribute to KTK and make a positive impact through service and collaboration.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/saharsh.jpg" alt="Saharsh Komatireddy" style="object-position:center 29.2%;transform:translate(-2%,0) scale(1.07);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Saharsh Komatireddy</div><div class="s-bio">An 11th grader at ABRHS who enjoys family, volleyball, and building things. Always willing to step in and help when classmates are struggling.</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/Matei.jpg" alt="Matei" style="object-position:center 74.3%;transform:translate(1.8%,0) scale(1.07);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Matei</div><div class="s-bio">Matei is a high school student who teaches Python and AI. He started CodeKombat, a beginner coding club, and enjoys helping new coders build their first real projects.</div></div></div>
   <div class="s-card"><div class="s-ph gph"><div class="s-init">NP</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Nethra Packiam</div><div class="s-bio">An 8th grader at RJ Grey who loves teaching, math, and science. Plays violin in her school orchestra and tennis on the court.</div></div></div>
-  <div class="s-card"><div class="s-ph"><img src="images/noush.jpg" alt="Kianoush Razban" style="object-position:center 16%;transform:translate(-26%,0) scale(1.54);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Kianoush Razban</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph"><div class="s-init">KA</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Kavya Arora</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph gph"><div class="s-init">NH</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Nahom Hailu</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph cph"><div class="s-init">KK</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Krish Kapoor</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph pph"><div class="s-init">AJ</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Anya Jain</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph"><div class="s-init">AA</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Aadit Anantha</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph gph"><div class="s-init">SS</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Shruti Sivaraman</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph cph"><div class="s-init">RV</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Rishab Vedantham</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph pph"><div class="s-init">AV</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Abhiram Vuppuluri</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph yph"><div class="s-init">AR</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Alex Romm</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
-  <div class="s-card"><div class="s-ph"><div class="s-init">LZ</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Lucas Zhang</div><div class="s-bio">Profile pic and bio coming soon!</div></div></div>
+  <div class="s-card"><div class="s-ph"><img loading="lazy" src="images/noush.jpg" alt="Kianoush Razban" style="object-position:center 16%;transform:translate(-26%,0) scale(1.54);"></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Kianoush Razban</div><div class="s-bio">A KTK instructor teaching free, live classes for elementary and middle schoolers, and sticking with students until the material makes sense.</div></div></div>
+  <div class="s-card"><div class="s-ph"><div class="s-init">KA</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Kavya Arora</div><div class="s-bio">Teaches free KTK courses for younger students, breaking each lesson into small steps so everyone in the room can follow along.</div></div></div>
+  <div class="s-card"><div class="s-ph gph"><div class="s-init">NH</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Nahom Hailu</div><div class="s-bio">One of our student instructors, leading live classes on the KTK platform and keeping every session hands-on and easy to follow.</div></div></div>
+  <div class="s-card"><div class="s-ph cph"><div class="s-init">KK</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Krish Kapoor</div><div class="s-bio">A KTK instructor who builds each course around a single topic and teaches it live, with plenty of time for student questions.</div></div></div>
+  <div class="s-card"><div class="s-ph pph"><div class="s-init">AJ</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Anya Jain</div><div class="s-bio">A KTK instructor who makes room for every question, so students feel comfortable speaking up in class.</div></div></div>
+  <div class="s-card"><div class="s-ph"><div class="s-init">AA</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Aadit Anantha</div><div class="s-bio">Teaches free classes for younger students at KTK, turning one topic into a short course that builds week by week.</div></div></div>
+  <div class="s-card"><div class="s-ph gph"><div class="s-init">SS</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Shruti Sivaraman</div><div class="s-bio">A student instructor at KTK, teaching live weekly classes and helping students build confidence one lesson at a time.</div></div></div>
+  <div class="s-card"><div class="s-ph cph"><div class="s-init">RV</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Rishab Vedantham</div><div class="s-bio">Teaches at KTK, where a subject worth sharing becomes a short, beginner-friendly course for younger students.</div></div></div>
+  <div class="s-card"><div class="s-ph pph"><div class="s-init">AV</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Abhiram Vuppuluri</div><div class="s-bio">One of KTK's instructors, running free weekly classes on our platform and making sure no student gets left behind.</div></div></div>
+  <div class="s-card"><div class="s-ph yph"><div class="s-init">AR</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Alex Romm</div><div class="s-bio">A KTK instructor who keeps classes relaxed and interactive, with time built in for practice and questions.</div></div></div>
+  <div class="s-card"><div class="s-ph"><div class="s-init">LZ</div></div><div class="s-info"><div class="s-role">Instructor</div><div class="s-name">Lucas Zhang</div><div class="s-bio">Teaches free courses for elementary and middle schoolers at KTK, and is always happy to answer questions after class.</div></div></div>
   </div>
  </div>
  </section>
@@ -988,7 +1239,7 @@
  <p>A TA monitors the class, helps if technical issues arise, records lessons on request, takes attendance, and keeps class running smoothly. No preparation needed — perfect for getting started!</p>
  </div>
  </div>
- <h3 style="font-family:'Josefin Sans',sans-serif;font-size:1.35rem;margin-bottom:18px;">Why Join?</h3>
+ <h3 style="font-family:'Fraunces',Georgia,serif;font-size:1.35rem;margin-bottom:18px;">Why Join?</h3>
  <div class="why-row">
  <div class="why-card gradient-border gradient-border-green"><div class="why-n">1</div><h4>Real Teaching Experience</h4><p>Witness student growth firsthand and learn what it's like to be a teacher.</p></div>
  <div class="why-card gradient-border gradient-border-blue"><div class="why-n">2</div><h4>Volunteer Hours</h4><p>Earn hours for teaching, TAing, and prep work great for college apps!</p></div>
@@ -1024,8 +1275,8 @@
 
  <!-- Login Form -->
  <div class="su-card gradient-border gradient-border-blue" id="tl-login">
- <div class="fg"><label>Your Name</label><input type="text" id="tl-name" placeholder="First and last name"/></div>   <div class="fg"><label>Teacher Code</label><input type="text" id="tl-code" placeholder="e.g. AA2026" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"/></div>
- <div class="fg"><label>Password</label><input type="password" id="tl-pass" placeholder="Your password"/></div>
+ <div class="fg"><label for="tl-name">Your Name</label><input type="text" id="tl-name" placeholder="First and last name"/></div>   <div class="fg"><label for="tl-code">Teacher Code</label><input type="text" id="tl-code" placeholder="e.g. AA2026" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"/></div>
+ <div class="fg"><label for="tl-pass">Password</label><input type="password" id="tl-pass" placeholder="Your password"/></div>
  <button class="btn-sub" onclick="teacherCodeLogin()">Log In</button>
  <div id="tl-error" style="display:none;color:#c0392b;font-size:0.85rem;text-align:center;margin-top:10px;"></div>
  </div>
@@ -1058,7 +1309,7 @@
    <!-- Code Input -->
    <div class="su-card gradient-border gradient-border-blue" id="jc-student-panel">
     <div class="jc-code-input">
-     <input type="text" id="jc-code" maxlength="10" placeholder="e.g. AA2026" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"/>
+     <input type="text" id="jc-code" maxlength="10" aria-label="Class code" placeholder="e.g. AA2026" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"/>
      <br/>
      <button class="btn-blue" onclick="joinByCode()">Join Class</button>
     </div>
@@ -1068,7 +1319,7 @@
    <!-- Class Info (hidden until code is entered) -->
    <div id="jc-class-info" style="display:none;margin-top:24px;">
     <div class="su-card gradient-border gradient-border-green" style="text-align:center;">
-     <h3 id="jc-class-name" style="font-family:'Josefin Sans',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:4px;"></h3>
+     <h3 id="jc-class-name" style="font-family:'Fraunces',Georgia,serif;font-size:1.3rem;font-weight:700;margin-bottom:4px;"></h3>
      <p id="jc-class-teacher" style="font-size:0.9rem;color:var(--soft);margin-bottom:12px;"></p>
      <p id="jc-class-schedule" style="font-size:0.85rem;color:var(--lighter);margin-bottom:4px;"></p>
      <p id="jc-class-dates" style="font-size:0.85rem;color:var(--lighter);margin-bottom:20px;"></p>
@@ -1076,7 +1327,7 @@
     </div>
    </div>
 
-   <div class="jc-toggle" style="margin-top:24px;"><a onclick="showPage('signup');cm()" style="color:var(--blue);font-weight:700;">Teachers — Log in to generate a class code →</a></div>
+   <div class="jc-toggle" style="margin-top:24px;"><a href="/signup" onclick="return navGo(event,'signup')" style="color:var(--blue);font-weight:700;">Teachers — Log in to generate a class code →</a></div>
   </div>
  </section>
 </div>
@@ -1095,13 +1346,13 @@
  <p>A student-run nonprofit · Founded 2020</p>
  <hr class="fdiv"/>
  <div class="flinks">
- <a onclick="showPage('home')">Home</a>
- <a onclick="showPage('courses')">Courses</a>
- <a onclick="showPage('about')">About</a>
- <a onclick="showPage('history')">History</a>
- <a onclick="showPage('staff')">Staff</a>
-  <a onclick="showPage('joinclass')">Join Class</a>
-  <a onclick="showPage('join')">Join Us</a>
+ <a href="/home" onclick="return navGo(event,'home')">Home</a>
+ <a href="/courses" onclick="return navGo(event,'courses')">Courses</a>
+ <a href="/about" onclick="return navGo(event,'about')">About</a>
+ <a href="/history" onclick="return navGo(event,'history')">History</a>
+ <a href="/staff" onclick="return navGo(event,'staff')">Staff</a>
+  <a href="/joinclass" onclick="return navGo(event,'joinclass')">Join Class</a>
+  <a href="/join" onclick="return navGo(event,'join')">Join Us</a>
   <a href="mailto:ktkacton@gmail.com">ktkacton@gmail.com</a>
  </div>
  <p style="font-size:0.73rem;opacity:0.35;margin-top:8px;">© 2026 KTK. All rights reserved.</p>
@@ -1315,9 +1566,25 @@
 
  // ===== TEACHER CODE LOGIN (verified server-side) =====
  function zoomApiBase(){
-  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  return window.KTK_ZOOM_API_URL || (local ? 'http://localhost:3001' : 'https://ktk-zoom-server.onrender.com');
+  if(window.KTK_ZOOM_API_URL !== undefined) return window.KTK_ZOOM_API_URL;
+    const host = location.hostname;
+    // Hosted next to a same-origin /api proxy, so the class server's CORS allowlist is not involved.
+    if(/(^|\.)freebuff\.site$/.test(host)) return '';
+    const local = host === 'localhost' || host === '127.0.0.1';
+    return local ? 'http://localhost:3001' : 'https://ktk-zoom-server.onrender.com';
  }
+ // Signups, stats and the dashboard student list live in this site's own Worker:
+ // same-origin when served from the Freebuff host, the published Worker when
+ // served from ktkacton.com (which the Worker allows via CORS).
+ var SITE_API_URL = 'https://ktk-acton-site-review-ytxtw5.freebuff.site';
+ function siteApiBase(){
+  var host = location.hostname;
+  if(/(^|\.)freebuff\.site$/.test(host) || host === 'localhost' || host === '127.0.0.1') return '';
+  return SITE_API_URL;
+ }
+ function apiUrl(path){ return siteApiBase() + path; }
+ var teacherAuth = null;
+ var studentsPromise = null;
  async function teacherCodeLogin(){
   const name = document.getElementById('tl-name').value.trim();
   const code = document.getElementById('tl-code').value.trim().toUpperCase();
@@ -1336,6 +1603,8 @@
    const data = await response.json();
    if(!data.success){ throw new Error(data.error || 'Invalid code or password. Please try again.'); }
    currentTeacher = { name: name, code: data.code, email: data.email, courses: (data.courses && data.courses.length ? data.courses : ((teacherCodes[data.code]||{}).courses||[])) };
+   teacherAuth = { code: code, password: pass };
+   studentsPromise = null;
    document.getElementById('tl-login').style.display='none';
    document.getElementById('tl-dashboard').style.display='block';
    document.getElementById('tl-welcome').textContent='Welcome, ' + name + '!';
@@ -1348,50 +1617,56 @@
   }
  }
    // ===== STUDENT SIGNUP =====
- // REPLACE THIS URL with your Google Apps Script web app URL after deploying
- // EmailJS + Sheet.best
- var SHEET_API='https://api.sheetbest.com/sheets/e21f6dbb-5123-4b18-82d3-152da8c09a8d';
- function submitSignup(){
+ // Signups are stored by this site's Worker in its D1 database; the teacher
+ // dashboard and the home-page chart read the same table.
+ async function submitSignup(){
   var parent=document.getElementById('su-parent').value.trim();
   var email=document.getElementById('su-email').value.trim();
   var child=document.getElementById('su-child').value.trim();
   var grade=document.getElementById('su-grade').value;
   var course=document.getElementById('su-course').value;
   var notes=document.getElementById('su-notes').value.trim();
+  var errEl=document.getElementById('signup-error');
+  if(errEl){errEl.style.display='none';errEl.textContent='';}
   if(!parent||!email||!child||!grade||!course){
    alert('Please fill in all required fields.');
    return;
   }
-  if(!email.includes('@')){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
    alert('Please enter a valid email address.');
    return;
   }
-  var btn=document.querySelector('#signup-form-card .btn-blue');
+  var btn=document.getElementById('signup-submit');
   if(btn){btn.textContent='Signing up...';btn.disabled=true;}
-  // Save to Google Sheet via Sheet.best
-  fetch(SHEET_API,{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({Timestamp:new Date().toISOString(),'Parent Name':parent,'Email':email,'Child Name':child,'Grade':grade,'Course':course,Notes:notes})
-  }).catch(function(e){console.error('Sheet save failed:',e);});
-  // Send confirmation email via EmailJS
-  emailjs.send('service_dkqr24l','template_tt28eul',{
-   parentName:parent,
-   email:email,
-   childName:child,
-   grade:grade,
-   course:course,
-   notes:notes
-  }).then(function(){
+  try{
+   const res=await fetch(apiUrl('/api/signups'),{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({parent_name:parent,email:email,child_name:child,grade:grade,course:course,notes:notes})
+   });
+   const data=await res.json().catch(function(){return {};});
+   if(!res.ok || !data.success){
+    throw new Error(data.error || 'We could not save your signup. Please try again.');
+   }
+   // The row is stored at this point. The confirmation email is a bonus; a
+   // delivery problem must not tell a parent their signup failed.
+   try{
+    emailjs.send('service_dkqr24l','template_tt28eul',{
+     parentName:parent,email:email,childName:child,grade:grade,course:course,notes:notes
+    }).catch(function(e){console.error('EmailJS error:',e);});
+   }catch(e){console.error('EmailJS error:',e);}
    document.getElementById('signup-form-card').style.display='none';
    document.getElementById('signup-success').style.display='block';
    fireConfetti();
-  }).catch(function(err){
-   console.error('EmailJS error:',err);
-   document.getElementById('signup-form-card').style.display='none';
-   document.getElementById('signup-success').style.display='block';
-   fireConfetti();
-  });
+  }catch(e){
+   var msg = (e && (e.name === 'TypeError' || e.message === 'Failed to fetch'))
+    ? 'We could not reach the signup server. Please check your connection and try again.'
+    : ((e && e.message) || 'We could not save your signup. Please try again.');
+   if(errEl){errEl.textContent=msg;errEl.style.display='block';}
+   else{alert(msg);}
+  }finally{
+   if(btn){btn.textContent='Sign My Child Up!';btn.disabled=false;}
+  }
  }
 
  function renderTeacherDashboard(){
@@ -1478,33 +1753,43 @@
   const sectionId = 'tl-students-' + courseName.replace(/\s+/g,'-');
   const section = document.getElementById(sectionId);
   if(!section) return;
-  fetch(SHEET_API)
-   .then(function(r){return r.json();})
-   .then(function(rows){
-    if(!Array.isArray(rows)){ throw new Error('Unexpected signup data'); }
-    const students = rows.filter(function(r){ return (r['Course']||r.course||'') === courseName; });
-    if(students.length===0){
-     section.innerHTML = '<p style="font-size:0.85rem;color:var(--lighter);">No students enrolled yet.</p>';
-     return;
-    }
-    let html = '<p style="font-size:0.85rem;font-weight:700;margin-top:10px;margin-bottom:6px;">Enrolled Students (' + students.length + ')</p>';
-    html += '<div style="display:flex;flex-direction:column;gap:6px;">';
-    students.forEach(function(s){
-     const child = escapeHtml(s['Child Name']||s.childName||'Student');
-     const grade = escapeHtml(s['Grade']||s.grade||'?');
-     const email = escapeHtml(s['Email']||s.email||'');
-     html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--off);border-radius:8px;border:1px solid var(--border);font-size:0.85rem;">' +
-      '<span><strong>' + child + '</strong> · Grade ' + grade + '</span>' +
-      '<span style="color:var(--lighter);">' + email + '</span></div>';
+  if(!studentsPromise){
+   studentsPromise = fetch(apiUrl('/api/students'),{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(teacherAuth || {})
+   }).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(data){
+     if(!r.ok || !data.success) throw new Error(data.error || 'Could not load students.');
+     return Array.isArray(data.students) ? data.students : [];
     });
-    html += '</div>';
-    section.innerHTML = html;
-   }).catch(function(err){
-    section.innerHTML = '<p style="font-size:0.85rem;color:#c0392b;">Could not load students.</p>';
-    console.error(err);
    });
+   // A failed request should not poison the rest of the session.
+   studentsPromise.catch(function(){ studentsPromise = null; });
+  }
+  studentsPromise.then(function(rows){
+   const students = rows.filter(function(r){ return (r.course||'') === courseName; });
+   if(students.length===0){
+    section.innerHTML = '<p style="font-size:0.85rem;color:var(--lighter);">No students enrolled yet.</p>';
+    return;
+   }
+   let html = '<p style="font-size:0.85rem;font-weight:700;margin-top:10px;margin-bottom:6px;">Enrolled Students (' + students.length + ')</p>';
+   html += '<div style="display:flex;flex-direction:column;gap:6px;">';
+   students.forEach(function(s){
+    const child = escapeHtml(s.child_name || 'Student');
+    const grade = escapeHtml(s.grade || '?');
+    const email = escapeHtml(s.email || '');
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--off);border-radius:8px;border:1px solid var(--border);font-size:0.85rem;">' +
+     '<span><strong>' + child + '</strong> · Grade ' + grade + '</span>' +
+     '<span style="color:var(--lighter);">' + email + '</span></div>';
+   });
+   html += '</div>';
+   section.innerHTML = html;
+  }).catch(function(err){
+   section.innerHTML = '<p style="font-size:0.85rem;color:#c0392b;">Could not load students right now.</p>';
+   console.error(err);
+  });
  }
-
  // Start Class - creates a live Zoom meeting via API
  async function startClass(courseName){
   const btn = event.target;
@@ -1595,6 +1880,8 @@
 
  function teacherCodeLogout(){
   currentTeacher = null;
+  teacherAuth = null;
+  studentsPromise = null;
   document.getElementById('tl-login').style.display='block';
   document.getElementById('tl-dashboard').style.display='none';
   document.getElementById('tl-name').value='';
@@ -1793,6 +2080,14 @@
  initBlurText();
  },300);
 
+ // Real hrefs on the nav so middle-click, ctrl-click and keyboards work;
+ // plain clicks stay client-side.
+ function navGo(e, id){
+  if(e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1)) return true;
+  if(e && e.preventDefault) e.preventDefault();
+  showPage(id);
+  return false;
+ }
  function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById('page-'+id).classList.add('active');
@@ -1869,54 +2164,44 @@
   requestAnimationFrame(tick);
   });
   }
-  // LIVE STATS GRAPH — pulls real numbers from the signup database
+  // LIVE STATS GRAPH — numbers come from the signup database in the Worker
   (function(){
-   var LIVE={students:25, states:4, courses:6, logins:40};
    var wrap=document.getElementById('liveGraphWrap');
    if(!wrap)return;
-   var xhr=new XMLHttpRequest();
-   xhr.open('GET','https://api.sheetbest.com/sheets/e21f6dbb-5123-4b18-82d3-152da8c09a8d',true);
-   xhr.timeout=8000;
-   xhr.onload=function(){
-    if(xhr.status===200){
-     try{
-      var rows=JSON.parse(xhr.responseText);
-      if(Array.isArray(rows)&&rows.length>LIVE.students)LIVE.students=rows.length;
-     }catch(e){}
-    }
-    showLive();
-   };
-   xhr.onerror=function(){showLive();};
-   xhr.ontimeout=function(){showLive();};
-   xhr.send();
-   function showLive(){
-    animateBars();
-   }
-   function animateBars(){
-    var wrap=document.getElementById('liveGraphWrap');
-    if(!wrap)return;
-    wrap.style.display='block';
-    var maxVal=Math.max(LIVE.students,LIVE.logins,LIVE.courses,LIVE.states,1);
-    var H=170;
-    setTimeout(function(){
-     ['students','logins','courses','states'].forEach(function(k,i){
-      var bar=document.getElementById('bar-'+k);
-      var val=document.getElementById('bv-'+k);
-      if(!bar)return;
-      var h=Math.max(14,Math.round((LIVE[k]/maxVal)*H));
-      bar.style.height=h+'px';
-      setTimeout(function(){
-       var target=LIVE[k];var s=performance.now();
-       val.style.opacity='1';val.style.transform='translateY(0)';
-       (function cnt(now){
-        var p=Math.min((now-s)/1200,1);
-        val.textContent=Math.round((1-Math.pow(1-p,3))*target);
-        if(p<1)requestAnimationFrame(cnt);else val.textContent=target;
-       })(s);
-      },200+i*180);
-     });
-    },150);
-   }
+   fetch(apiUrl('/api/stats'),{headers:{'Accept':'application/json'}})
+    .then(function(res){ return res.ok ? res.json() : Promise.reject(new Error('stats')); })
+    .then(function(stats){
+     var LIVE={
+      students:Number(stats.students)||0,
+      courses:Number(stats.courses)||0,
+      grades:Number(stats.grades)||0,
+      month:Number(stats.thisMonth)||0
+     };
+     if(LIVE.students<1) return; // nothing stored yet: never show invented numbers
+     wrap.style.display='block';
+     var maxVal=Math.max(LIVE.students,LIVE.courses,LIVE.grades,LIVE.month,1);
+     var H=170;
+     setTimeout(function(){
+      ['students','courses','grades','month'].forEach(function(k,i){
+       var bar=document.getElementById('bar-'+k);
+       var val=document.getElementById('bv-'+k);
+       if(!bar||!val)return;
+       bar.style.height=Math.max(14,Math.round((LIVE[k]/maxVal)*H))+'px';
+       setTimeout(function(){
+        var target=LIVE[k];var s=performance.now();
+        val.style.opacity='1';val.style.transform='translateY(0)';
+        (function cnt(now){
+         var p=Math.min((now-s)/1200,1);
+         val.textContent=Math.round((1-Math.pow(1-p,3))*target);
+         if(p<1)requestAnimationFrame(cnt);else val.textContent=target;
+        })(s);
+        // If rAF is paused (background tab), still land on the real number.
+        setTimeout(function(){ val.textContent=target; }, 1600);
+       },200+i*180);
+      });
+     },150);
+    })
+    .catch(function(){ wrap.style.display='none'; });
   })();
   // Use IntersectionObserver with low threshold
   const statsSection=document.querySelector('.stats-row');
@@ -2040,22 +2325,6 @@
   draw();
   }
 
-  // TYPING EFFECT ON HERO SUBTITLE
-  const heroSub=document.querySelector('.hero-sub');
-  if(heroSub){
-  const fullText=heroSub.textContent;
-  heroSub.textContent='';
-  heroSub.style.visibility='visible';
-  let ti=0;
-  function typeChar(){
-  if(ti<fullText.length){
-  heroSub.textContent+=fullText[ti];
-  ti++;
-  setTimeout(typeChar,18+Math.random()*12);
-  }
-  }
-  setTimeout(typeChar,600);
-  }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>emailjs.init("4jLD16TvpjyHq96X5");</script>
